@@ -76,6 +76,8 @@ fun NetflixCloneNavHost(
                 uiState = viewModel.uiState,
                 onNavigateUp = { navController.navigateUp() },
                 onToggleMyList = viewModel::toggleMyList,
+                onSelectSeason = viewModel::onSeasonSelected,
+                onSelectEpisode = viewModel::onEpisodeSelected,
             )
         }
         composable<Screen.Search> {
