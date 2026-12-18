@@ -8,6 +8,7 @@ import com.netflix.clone.data.remote.dto.movie.details.MovieDetailsDto
 import com.netflix.clone.data.remote.dto.search.MultiSearchDto
 import com.netflix.clone.data.remote.dto.series.SeriesListsDto
 import com.netflix.clone.data.remote.dto.series.details.SeriesDetailsDto
+import com.netflix.clone.data.remote.dto.series.details.SeasonDetailsDto
 import com.netflix.clone.data.remote.dto.trending.TrendingDto
 import com.netflix.clone.data.remote.dto.video.VideosDto
 import com.netflix.clone.domain.repository.TimeWindow
@@ -119,6 +120,17 @@ interface MovieApi {
         @Path("series_id") seriesId: Int,
         @Query("language") language: String = "en-US",
     ): VideosDto
+
+    @Headers(
+        "accept: application/json",
+        "Authorization: Bearer ${BuildConfig.TMDB_API_TOKEN}",
+    )
+    @GET("3/tv/{series_id}/season/{season_number}")
+    suspend fun getSeasonDetails(
+        @Path("series_id") seriesId: Int,
+        @Path("season_number") seasonNumber: Int,
+        @Query("language") language: String = "en-US",
+    ): SeasonDetailsDto
 
     // Trending
 
