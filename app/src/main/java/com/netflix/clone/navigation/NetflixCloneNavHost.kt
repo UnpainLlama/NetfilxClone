@@ -33,6 +33,7 @@ fun NetflixCloneNavHost(
             val viewModel = koinViewModel<HomeViewModel>()
             HomeScreen(
                 uiState = viewModel.uiState,
+                onRetryTrending = viewModel::retryTrending,
                 navigateToMovieScreen = { id ->
                     navController.navigate(Screen.MovieScreen(id))
                 },
