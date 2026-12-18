@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.netflix.clone.domain.repository.MovieRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -18,7 +19,7 @@ class SearchViewModel(
     private var searchJob: Job? = null
 
     fun onQueryChanged(query: String) {
-        uiState = uiState.copy(query = query, errorMessage = null)
+        uiState = uiState.copy(query = query, results = emptyList(), isLoading = false, errorMessage = null)
         searchJob?.cancel()
         if (query.isBlank()) {
             uiState = uiState.copy(results = emptyList(), isLoading = false, hasSearched = false)
@@ -30,6 +31,8 @@ class SearchViewModel(
             try {
                 val results = movieRepository.searchMulti(query.trim())
                 uiState = uiState.copy(results = results, isLoading = false, hasSearched = true)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
             } catch (exception: Exception) {
                 uiState = uiState.copy(
                     results = emptyList(),
