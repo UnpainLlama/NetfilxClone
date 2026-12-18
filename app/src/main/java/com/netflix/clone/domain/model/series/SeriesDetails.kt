@@ -10,6 +10,8 @@ data class SeriesDetails(
     val name: String? = null,
     val numberOfSeasons: Int? = null,
     val overview: String? = null,
+    val posterPath: String? = null,
     val recommendations: List<Series>? = null,
     val seasons: List<SeriesSeason>? = null,
+    val voteAverage: Double? = null,
 )
