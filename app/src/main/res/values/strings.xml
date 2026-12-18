@@ -17,11 +17,7 @@
     <string name="download_season_1">Download Season 1</string>
     <string name="episodes">Episodes</string>
     <string name="_1st_season">1st Season</string>
-    <string name="popular_games">Popular Games</string>
-    <string name="mobile_games">Mobile Games</string>
     <string name="trailers_you_have_watched">Trailers You Have Watched</string>
-    <string name="search_games_shows_movies">Search games, shows, movies…</string>
-    <string name="recommended_mobile_games">Recommended Mobile Games</string>
     <string name="recommended_tv_shows_movies">Recommended TV Shows &amp; Movies</string>
     <string name="categories">Categories</string>
     <string name="popular_movies">Popular Movies</string>
@@ -42,7 +38,6 @@
 
     <!-- Labels -->
     <string name="label_home">Home</string>
-    <string name="label_games">Games</string>
     <string name="label_my_netflix">My Netflix</string>
 
     <!-- Titles -->
