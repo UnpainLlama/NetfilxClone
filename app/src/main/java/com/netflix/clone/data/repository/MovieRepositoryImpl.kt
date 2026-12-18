@@ -15,6 +15,7 @@ import com.netflix.clone.data.remote.MovieApi
 import com.netflix.clone.data.remote.dto.movie.details.MovieDetailsDto
 import com.netflix.clone.data.remote.dto.search.SearchResultDto
 import com.netflix.clone.data.remote.dto.series.details.SeriesDetailsDto
+import com.netflix.clone.data.remote.dto.series.details.SeasonDetailsDto
 import com.netflix.clone.data.remote.dto.trending.TrendingDto
 import com.netflix.clone.data.remote.dto.video.VideoResultDto
 import com.netflix.clone.data.remote.mediator.NowPlayingMoviesRemoteMediator
@@ -210,6 +211,9 @@ class MovieRepositoryImpl(
         appendToResponse: String?,
         language: String,
     ): SeriesDetailsDto = movieApi.getSeriesDetails(seriesId, appendToResponse, language)
+
+    override suspend fun getSeasonDetails(seriesId: Int, seasonNumber: Int, language: String): SeasonDetailsDto =
+        movieApi.getSeasonDetails(seriesId, seasonNumber, language)
 
     companion object {
         const val NETWORK_PAGE_SIZE = 20
