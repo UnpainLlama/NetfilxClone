@@ -689,6 +689,9 @@ private fun HomeScreenPreview() {
                     .fillMaxSize()
                     .background(ExtendedTheme.colors.neutralBlack),
             onRetryTrending = {},
+            onLoadTrailer = { _, _ -> },
+            autoplayPreviewsEnabled = true,
+            onToggleAutoplayPreviews = {},
             navigateToMovieScreen = {},
             navigateToTvScreen = {},
             navigateToSearchScreen = {},
