@@ -13,6 +13,7 @@ import com.netflix.clone.data.local.entity.series.PopularSeriesEntity
 import com.netflix.clone.data.local.entity.series.TopRatedSeriesEntity
 import com.netflix.clone.data.remote.MovieApi
 import com.netflix.clone.data.remote.dto.movie.details.MovieDetailsDto
+import com.netflix.clone.data.remote.dto.search.SearchResultDto
 import com.netflix.clone.data.remote.dto.series.details.SeriesDetailsDto
 import com.netflix.clone.data.remote.dto.trending.TrendingDto
 import com.netflix.clone.data.remote.mediator.NowPlayingMoviesRemoteMediator
@@ -115,6 +116,9 @@ class MovieRepositoryImpl(
         appendToResponse: String?,
         language: String,
     ): MovieDetailsDto = movieApi.getMovieDetails(movieId, appendToResponse, language)
+
+    override suspend fun searchMulti(query: String, language: String): List<SearchResultDto> =
+        movieApi.searchMulti(query = query, language = language).results
 
     override suspend fun getTrending(
         timeWindow: TimeWindow,
