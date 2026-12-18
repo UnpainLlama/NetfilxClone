@@ -34,6 +34,9 @@ fun NetflixCloneNavHost(
             HomeScreen(
                 uiState = viewModel.uiState,
                 onRetryTrending = viewModel::retryTrending,
+                onLoadTrailer = viewModel::loadTrailer,
+                autoplayPreviewsEnabled = viewModel.uiState.autoplayPreviewsEnabled,
+                onToggleAutoplayPreviews = viewModel::setAutoplayPreviewsEnabled,
                 navigateToMovieScreen = { id ->
                     navController.navigate(Screen.MovieScreen(id))
                 },
