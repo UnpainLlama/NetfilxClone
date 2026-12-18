@@ -15,6 +15,7 @@ import com.netflix.clone.data.remote.MovieApi
 import com.netflix.clone.data.remote.dto.movie.details.MovieDetailsDto
 import com.netflix.clone.data.remote.dto.search.SearchResultDto
 import com.netflix.clone.data.remote.dto.series.details.SeriesDetailsDto
+import com.netflix.clone.data.remote.dto.series.details.SeasonDetailsDto
 import com.netflix.clone.data.remote.dto.trending.TrendingDto
 import com.netflix.clone.data.remote.dto.video.VideoResultDto
 import com.netflix.clone.data.remote.mediator.NowPlayingMoviesRemoteMediator
@@ -204,6 +205,12 @@ class MovieRepositoryImpl(
                 database.seriesDao().topRatedPagingSource()
             },
         ).flow
+
+    override suspend fun getSeasonDetails(
+        seriesId: Int,
+        seasonNumber: Int,
+        language: String,
+    ): SeasonDetailsDto = movieApi.getSeasonDetails(seriesId, seasonNumber, language)
 
     override suspend fun getSeriesDetails(
         seriesId: Int,
