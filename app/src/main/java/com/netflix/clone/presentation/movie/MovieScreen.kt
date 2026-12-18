@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ThumbUpOffAlt
 import androidx.compose.material.icons.outlined.Hd
 import androidx.compose.material.icons.outlined.Subtitles
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -45,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -75,6 +78,7 @@ fun MovieScreen(
     onNavigateUp: () -> Unit,
     onToggleMyList: () -> Unit,
 ) {
+    val uriHandler = LocalUriHandler.current
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -141,6 +145,9 @@ fun MovieScreen(
                             movieDetails = movieDetails,
                             isInMyList = uiState.isInMyList,
                             onToggleMyList = onToggleMyList,
+                            trailerKey = uiState.trailerKey,
+                            isLoadingTrailer = uiState.isLoadingTrailer,
+                            onWatchTrailer = { uiState.trailerKey?.let { uriHandler.openUri("https://www.youtube.com/watch?v=$it") } },
                             modifier = Modifier.verticalScroll(rememberScrollState()),
                         )
                     }
@@ -156,6 +163,9 @@ private fun MovieContent(
     movieDetails: MovieDetails,
     isInMyList: Boolean,
     onToggleMyList: () -> Unit,
+    trailerKey: String?,
+    isLoadingTrailer: Boolean,
+    onWatchTrailer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -196,6 +206,11 @@ private fun MovieContent(
                 overview = movieDetails.overview.orEmpty(),
                 casts = movieDetails.cast.orEmpty(),
                 director = movieDetails.directors.orEmpty(),
+                rating = movieDetails.voteAverage,
+                genres = movieDetails.genres.orEmpty(),
+                trailerKey = trailerKey,
+                isLoadingTrailer = isLoadingTrailer,
+                onWatchTrailer = onWatchTrailer,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
             Reactions(isInMyList = isInMyList, onToggleMyList = onToggleMyList, modifier = Modifier.padding(vertical = 12.dp))
@@ -212,6 +227,11 @@ private fun TitleAndButtons(
     overview: String,
     casts: String,
     director: String,
+    rating: Double?,
+    genres: String,
+    trailerKey: String?,
+    isLoadingTrailer: Boolean,
+    onWatchTrailer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val runtime =
@@ -252,11 +272,14 @@ private fun TitleAndButtons(
                 tint = ExtendedTheme.colors.neutralGrayLight2,
             )
         }
-        PrimaryButtonLarge(
-            text = stringResource(R.string.play),
-            imageVector = Icons.Default.PlayArrow,
-            modifier = Modifier.height(40.dp),
+        Text(
+            text = listOfNotNull(rating?.takeIf { it > 0 }?.let { "★ %.1f/10".format(it) }, genres.takeIf { it.isNotBlank() }).joinToString(" • "),
+            color = ExtendedTheme.colors.neutralGrayLight2,
+            style = MaterialTheme.typography.bodySmall,
         )
+        Button(onClick = onWatchTrailer, enabled = trailerKey != null, modifier = Modifier.height(40.dp)) {
+            Text(when { trailerKey != null -> "Watch trailer on YouTube"; isLoadingTrailer -> "Finding trailer…"; else -> "Trailer unavailable" })
+        }
         PrimaryButtonLarge(
             text = stringResource(R.string.download),
             imageVector = Icons.Default.Download,
@@ -294,7 +317,7 @@ private fun Reactions(isInMyList: Boolean, onToggleMyList: () -> Unit, modifier:
     Row(modifier = modifier) {
         ReactionButton(
             onClick = onToggleMyList,
-            icon = Icons.Default.Add,
+            icon = if (isInMyList) Icons.Default.Check else Icons.Default.Add,
             label = if (isInMyList) "In My List" else stringResource(R.string.my_list),
         )
         ReactionButton(
