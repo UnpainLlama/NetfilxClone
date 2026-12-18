@@ -14,4 +14,5 @@ data class SeriesDetails(
     val seasons: List<SeriesSeason>? = null,
     val voteAverage: Double? = null,
     val episodeRuntime: Int? = null,
+    val posterPath: String? = null,
 )
