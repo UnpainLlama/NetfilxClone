@@ -13,6 +13,6 @@ val databaseModule =
                     context = androidContext(),
                     klass = NetflixDatabase::class.java,
                     name = "netflix-database",
-                ).build()
+                ).addMigrations(NetflixDatabase.MIGRATION_1_2).build()
         }
     }
