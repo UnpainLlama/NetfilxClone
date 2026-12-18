@@ -147,7 +147,7 @@ private class PreviewBridge(
 ) {
     @JavascriptInterface
     fun onUnavailable() {
-        Handler(Looper.getMainLooper()).post(onUnavailable)
+        Handler(Looper.getMainLooper()).post { onUnavailable() }
     }
 }
 
