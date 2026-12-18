@@ -83,6 +83,7 @@ fun TvScreen(
     uiState: TvUiState,
     modifier: Modifier = Modifier,
     onNavigateUp: () -> Unit,
+    onToggleMyList: () -> Unit,
 ) {
     Scaffold(
         modifier = modifier,
@@ -148,6 +149,8 @@ fun TvScreen(
                     if (tvDetails != null) {
                         TvContent(
                             tvDetails = tvDetails,
+                            isInMyList = uiState.isInMyList,
+                            onToggleMyList = onToggleMyList,
                             modifier = Modifier.verticalScroll(rememberScrollState()),
                         )
                     }
@@ -161,6 +164,8 @@ fun TvScreen(
 @Composable
 private fun TvContent(
     tvDetails: SeriesDetails,
+    isInMyList: Boolean,
+    onToggleMyList: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -203,7 +208,7 @@ private fun TvContent(
                 creators = tvDetails.createdBy.orEmpty(),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
-            Reactions(modifier = Modifier.padding(vertical = 12.dp))
+            Reactions(isInMyList = isInMyList, onToggleMyList = onToggleMyList, modifier = Modifier.padding(vertical = 12.dp))
             Extra(tvDetails = tvDetails)
         }
     }
@@ -284,12 +289,12 @@ private fun TitleAndButtons(
 }
 
 @Composable
-private fun Reactions(modifier: Modifier = Modifier) {
+private fun Reactions(isInMyList: Boolean, onToggleMyList: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier = modifier.horizontalScroll(rememberScrollState())) {
         ReactionButton(
-            onClick = {},
+            onClick = onToggleMyList,
             icon = Icons.Default.Add,
-            label = stringResource(R.string.my_list),
+            label = if (isInMyList) "In My List" else stringResource(R.string.my_list),
         )
         ReactionButton(
             onClick = {},
@@ -444,6 +449,7 @@ private fun ContentScreenPreview() {
             uiState = TvUiState(tvDetailsResource = Resource.Success(SeriesDetails())),
             modifier = Modifier.fillMaxSize(),
             onNavigateUp = {},
+            onToggleMyList = {},
         )
     }
 }
