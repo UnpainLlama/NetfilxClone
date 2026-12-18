@@ -27,7 +27,7 @@
     <string name="popular_movies">Popular Movies</string>
     <string name="popular_tv_shows">Popular TV Shows</string>
     <string name="top_rated_tv_shows">Top Rated TV Shows</string>
-    <string name="today_s_top_picks_for_you">Today&apos;s Top Picks for You</string>
+    <string name="today_s_top_picks_for_you">Today\\'s Top Picks for You</string>
     <string name="home_filter_all">All</string>
     <string name="movies">Movies</string>
     <string name="tv_shows">TV Shows</string>
