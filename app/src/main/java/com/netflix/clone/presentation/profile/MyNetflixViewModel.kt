@@ -7,12 +7,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.netflix.clone.domain.usecase.GetNowPlayingMoviesUseCase
-import com.netflix.clone.domain.usecase.GetUserListUseCase
+import com.netflix.clone.domain.usecase.GetSavedListUseCase
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 class MyNetflixViewModel(
-    private val getUserListUseCase: GetUserListUseCase,
+    private val getSavedListUseCase: GetSavedListUseCase,
     private val getNowPlayingMoviesUseCase: GetNowPlayingMoviesUseCase,
 ) : ViewModel() {
     var uiState by mutableStateOf(MyNetflixUiState())
@@ -25,12 +25,10 @@ class MyNetflixViewModel(
 
     private fun getMyList() {
         viewModelScope.launch {
-            getUserListUseCase(8257364)
+            getSavedListUseCase()
                 .distinctUntilChanged()
                 .cachedIn(viewModelScope)
-                .collect {
-                    uiState.myList.value = it
-                }
+                .collect { uiState.myList.value = it }
         }
     }
 
@@ -39,9 +37,7 @@ class MyNetflixViewModel(
             getNowPlayingMoviesUseCase()
                 .distinctUntilChanged()
                 .cachedIn(viewModelScope)
-                .collect {
-                    uiState.nowPlayingMovies.value = it
-                }
+                .collect { uiState.nowPlayingMovies.value = it }
         }
     }
 }
