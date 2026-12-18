@@ -22,6 +22,11 @@ interface MovieRepository {
         page: Int = 1,
     ): Flow<PagingData<UserListEntity>>
 
+    suspend fun getSavedList(): Flow<PagingData<UserListEntity>>
+    suspend fun addToMyList(mediaId: Int, mediaType: String, posterPath: String?)
+    suspend fun removeFromMyList(mediaId: Int, mediaType: String)
+    suspend fun isInMyList(mediaId: Int, mediaType: String): Boolean
+
     // Movie Lists
 
     suspend fun getNowPlayingMovies(
