@@ -183,7 +183,7 @@ private fun MovieContent(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(top = 52.dp, bottom = 16.dp),
+                    .padding(vertical = 16.dp),
         ) {
             TitleAndButtons(
                 title = movieDetails.title.orEmpty(),
