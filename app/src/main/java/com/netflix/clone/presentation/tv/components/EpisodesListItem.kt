@@ -1,17 +1,17 @@
 package com.netflix.clone.presentation.tv.components
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -23,17 +23,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.netflix.clone.R
 import com.netflix.clone.core.Constants
 import com.netflix.clone.presentation.theme.ExtendedTheme
-import com.netflix.clone.presentation.theme.NetflixCloneTheme
 
 @Composable
 fun EpisodesListItem(
@@ -41,52 +37,36 @@ fun EpisodesListItem(
     duration: String,
     backdropPath: String?,
     overview: String,
+    isSelected: Boolean = false,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Column(modifier = modifier.clickable(onClick = onClick)) {
+    Column(
+        modifier = modifier.fillMaxWidth()
+            .background(if (isSelected) ExtendedTheme.colors.neutralGrayDark1 else Color.Transparent)
+            .clickable(onClick = onClick),
+    ) {
         ListItem(
-            headlineContent = {
-                Text(text = name)
-            },
-            supportingContent = {
-                Text(text = duration)
-            },
+            headlineContent = { Text(name) },
+            supportingContent = { Text(duration) },
             leadingContent = {
                 Box {
                     AsyncImage(
-                        model =
-                            ImageRequest
-                                .Builder(LocalContext.current)
-                                .data("${Constants.TMDB_POSTER_PREFIX}$backdropPath")
-                                .crossfade(true)
-                                .build(),
-                        contentDescription = null,
-                        modifier =
-                            Modifier
-                                .width(120.dp)
-                                .aspectRatio(16f / 9f)
-                                .clip(MaterialTheme.shapes.extraSmall),
-                        contentScale = ContentScale.FillBounds,
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(backdropPath?.let { "${Constants.TMDB_POSTER_PREFIX}$it" })
+                            .crossfade(true).build(),
+                        contentDescription = "$name thumbnail",
+                        modifier = Modifier.width(120.dp).aspectRatio(16f / 9f).clip(MaterialTheme.shapes.extraSmall),
+                        contentScale = ContentScale.Crop,
                     )
-                    Image(
-                        painter = painterResource(R.drawable.baseline_play_circle_24),
-                        contentDescription = null,
-                        modifier =
-                            Modifier
-                                .size(40.dp)
-                                .align(Alignment.Center),
-                    )
-                }
-            },
-            trailingContent = {
-                IconButton(onClick = { /*TODO*/ }) {
-                    Icon(imageVector = Icons.Default.Download, contentDescription = null)
+                    if (isSelected) {
+                        Icon(Icons.Default.CheckCircle, contentDescription = "Selected episode", modifier = Modifier.size(32.dp).align(Alignment.Center))
+                    }
                 }
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
-        if (overview.isNotEmpty()) {
+        if (overview.isNotBlank()) {
             Text(
                 text = overview,
                 modifier = Modifier.padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 12.dp),
@@ -96,19 +76,5 @@ fun EpisodesListItem(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun EpisodesListItemPreview() {
-    NetflixCloneTheme {
-        EpisodesListItem(
-            name = "Episode 1",
-            duration = "45 min",
-            backdropPath = null,
-            overview = "Overview",
-            onClick = {},
-        )
     }
 }
