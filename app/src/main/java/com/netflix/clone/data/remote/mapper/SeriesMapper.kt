@@ -10,6 +10,7 @@ import com.netflix.clone.data.local.entity.series.details.SeriesSeasonEntity
 import com.netflix.clone.data.remote.dto.series.SeriesResult
 import com.netflix.clone.data.remote.dto.series.details.Season
 import com.netflix.clone.data.remote.dto.series.details.SeriesDetailsDto
+import com.netflix.clone.data.remote.dto.series.details.EpisodeDto
 import com.netflix.clone.domain.model.series.Series
 import com.netflix.clone.domain.model.series.SeriesDetails
 import com.netflix.clone.domain.model.series.SeriesSeason
@@ -27,6 +28,8 @@ fun SeriesDetailsDto.toSeriesDetails(): SeriesDetails =
         overview = overview,
         recommendations = recommendations?.results?.map { it.toSeries() },
         seasons = seasons?.map { it.toSeriesSeason() },
+        voteAverage = voteAverage,
+        episodeRuntime = episodeRunTime?.firstOrNull(),
     )
 
 fun Season.toSeriesSeason(): SeriesSeason =
@@ -37,7 +40,20 @@ fun Season.toSeriesSeason(): SeriesSeason =
         name = name,
         overview = overview,
         posterPath = posterPath,
+        seasonNumber = seasonNumber,
     )
+
+fun EpisodeDto.toEpisode() = com.netflix.clone.domain.model.series.Episode(
+    airDate = airDate,
+    episodeNumber = episodeNumber,
+    id = id,
+    name = name,
+    overview = overview,
+    runtime = runtime,
+    seasonNumber = seasonNumber,
+    stillPath = stillPath,
+    voteAverage = voteAverage,
+)
 
 fun SeriesResult.toSeries(): Series =
     Series(
@@ -103,6 +119,8 @@ fun SeriesDetailsWithSeasons.toSeriesDetails(): SeriesDetails =
         overview = seriesDetails.overview,
         recommendations = recommendations.map { it.toSeries() },
         seasons = seasons.map { it.toSeriesSeason() },
+        voteAverage = seriesDetails.voteAverage,
+        episodeRuntime = seriesDetails.episodeRuntime,
     )
 
 fun SeriesSeasonEntity.toSeriesSeason(): SeriesSeason =
@@ -113,6 +131,7 @@ fun SeriesSeasonEntity.toSeriesSeason(): SeriesSeason =
         name = name,
         overview = overview,
         posterPath = posterPath,
+        seasonNumber = name?.substringAfterLast(" ")?.toIntOrNull() ?: if (name.equals("Specials", true)) 0 else null,
     )
 
 fun SeriesDetails.toSeriesDetailsWithSeasons(lastUpdated: Long): SeriesDetailsWithSeasons =
@@ -129,6 +148,8 @@ fun SeriesDetails.toSeriesDetailsWithSeasons(lastUpdated: Long): SeriesDetailsWi
                 name = name,
                 numberOfSeasons = numberOfSeasons,
                 overview = overview,
+                voteAverage = voteAverage,
+                episodeRuntime = episodeRuntime,
             ),
         recommendations = recommendations?.map { it.toSeriesRecommendationEntity() } ?: emptyList(),
         seasons = seasons?.map { it.toSeriesSeasonEntity(id) } ?: emptyList(),
