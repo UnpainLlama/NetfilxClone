@@ -24,9 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -170,16 +168,10 @@ fun HomeScreen(
                         )
                     },
                     actions = {
-                        IconButton(onClick = { /*TODO*/ }) {
-                            Icon(
-                                imageVector = Icons.Default.Download,
-                                contentDescription = null,
-                            )
-                        }
                         IconButton(onClick = navigateToSearchScreen) {
                             Icon(
                                 imageVector = Icons.Default.Search,
-                                contentDescription = null,
+                                contentDescription = "Search",
                             )
                         }
                     },
@@ -443,8 +435,15 @@ private fun Trending(
         }
     }
     if (uiState.trendingResource is Resource.Success) {
-        val popularList = uiState.trendingResource.data.orEmpty().filter { result -> selectedFilter == "All" || (selectedFilter == "Movies" && result.mediaType == "movie") || (selectedFilter == "TV Shows" && result.mediaType == "tv") }
-        if (popularList.isEmpty()) return
+        val popularList = uiState.trendingResource.data.orEmpty().filter { result -> result.id != null && (result.mediaType == "movie" || result.mediaType == "tv") && (selectedFilter == "All" || (selectedFilter == "Movies" && result.mediaType == "movie") || (selectedFilter == "TV Shows" && result.mediaType == "tv")) }
+        if (popularList.isEmpty()) {
+            Text(
+                text = stringResource(R.string.home_empty_section, "recommendations"),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                color = ExtendedTheme.colors.neutralWhite,
+            )
+            return
+        }
         Column {
             Text(
                 text = stringResource(R.string.today_s_top_picks_for_you),
@@ -463,7 +462,7 @@ private fun Trending(
                 content = {
                     items(
                         items = popularList,
-                        key = { "${it.mediaType}_${it.id ?: it.hashCode()}" },
+                        key = { "${it.mediaType}_${it.id}" },
                     ) { result ->
                         MovieListItem(
                             onClick = { onItemClick(result) },
