@@ -467,8 +467,6 @@ private fun HomeScreenPreview() {
     NetflixCloneTheme {
         HomeScreen(
             uiState = HomeUiState(),
-            featuredTitle = null,
-            onFeaturedClick = {},
             modifier =
                 Modifier
                     .fillMaxSize()
