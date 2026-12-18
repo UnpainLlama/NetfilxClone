@@ -12,4 +12,5 @@ data class SeriesSeasonEntity(
     val overview: String?,
     val posterPath: String?,
     val seriesId: Int?,
+    val seasonNumber: Int?,
 )
