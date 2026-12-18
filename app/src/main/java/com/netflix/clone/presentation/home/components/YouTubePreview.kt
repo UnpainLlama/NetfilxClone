@@ -122,11 +122,14 @@ fun YouTubePreview(
         val observer =
             LifecycleEventObserver { _, event ->
                 when (event) {
-                    Lifecycle.Event.ON_PAUSE -> {
+                    Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> {
                         playerView?.evaluateJavascript("if(window.previewPlayer){window.previewPlayer.pauseVideo();}", null)
                         playerView?.onPause()
                     }
-                    Lifecycle.Event.ON_RESUME -> playerView?.onResume()
+                    Lifecycle.Event.ON_RESUME -> {
+                        playerView?.onResume()
+                        playerView?.evaluateJavascript("if(window.previewPlayer){window.previewPlayer.playVideo();}", null)
+                    }
                     else -> Unit
                 }
             }
