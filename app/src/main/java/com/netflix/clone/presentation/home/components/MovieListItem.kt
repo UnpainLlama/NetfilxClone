@@ -20,6 +20,7 @@ fun MovieListItem(
     onClick: () -> Unit,
     posterPath: String?,
     modifier: Modifier = Modifier,
+    contentDescription: String? = null,
     @FloatRange(from = 0.0, fromInclusive = false) ratio: Float = 2f / 3f,
 ) {
     Card(onClick = onClick, modifier = modifier) {
@@ -30,7 +31,7 @@ fun MovieListItem(
                     .data("${Constants.TMDB_POSTER_PREFIX}$posterPath")
                     .crossfade(true)
                     .build(),
-            contentDescription = null,
+            contentDescription = contentDescription,
             modifier =
                 Modifier
                     .fillMaxWidth()
