@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import androidx.paging.cachedIn
 import com.netflix.clone.domain.usecase.GetPopularMoviesUseCase
 import com.netflix.clone.domain.usecase.GetPopularSeriesUseCase
@@ -24,6 +25,8 @@ class HomeViewModel(
     var uiState by mutableStateOf(HomeUiState())
         private set
 
+    private var trendingJob: Job? = null
+
     init {
         getPopularMovies()
         getTrending()
@@ -42,11 +45,17 @@ class HomeViewModel(
         }
     }
 
+    fun retryTrending() {
+        trendingJob?.cancel()
+        getTrending()
+    }
+
     private fun getTrending() {
-        getTrendingUseCase()
-            .onEach { resource ->
-                uiState = uiState.copy(trendingResource = resource)
-            }.launchIn(viewModelScope)
+        trendingJob =
+            getTrendingUseCase()
+                .onEach { resource ->
+                    uiState = uiState.copy(trendingResource = resource)
+                }.launchIn(viewModelScope)
     }
 
     private fun getPopularSeries() {
