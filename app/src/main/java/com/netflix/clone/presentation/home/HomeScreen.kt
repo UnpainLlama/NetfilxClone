@@ -129,7 +129,7 @@ fun HomeScreen(
 
     NetflixCloneDynamicTheme(
         featuredImageUrl
-            ?: "https://image.tmdb.org/t/p/w780/placeholder",
+            ?: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjZ8ohCXR_9pNW208fEDguPU1-K3Uc5fAliCB_cX3CTo9CfYBhu2uCPQ1pTTQQpEYfrlYoGoj15j3LIhblnKhta4huY3QcDmZad4E3q-51rCjRTUNbpO_4WiVBilN97cnLSFQA7KZCzjtLJ3l6-XCfmPd5rKg_GnOGSGeAu6h7tb6v91QANtnijmbuQnCX3/s4096/MV5BMjEzN2ZjYjUtZTI3NC00MzMyLWJiNDAtMDBiZGEzNTBiY2RkXkEyXkFqcGc@._V1_.jpg",
     ) {
         val colorStops =
             arrayOf(
@@ -227,7 +227,7 @@ private fun FeaturedHero(
 ) {
     Box(modifier = Modifier.fillMaxWidth().height(430.dp)) {
         AsyncImage(
-            model = featuredTitle?.backdropPath?.let { "https://image.tmdb.org/t/p/w780$it" },
+            model = (featuredTitle?.backdropPath ?: featuredTitle?.posterPath)?.let { "https://image.tmdb.org/t/p/w780$it" },
             contentDescription = featuredTitle?.title ?: featuredTitle?.name,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
@@ -269,7 +269,7 @@ private fun FeaturedHero(
 }
 
 @Composable
-fun HomeScreenContent(
+private fun HomeScreenContent(
     uiState: HomeUiState,
     featuredTitle: Trending?,
     selectedFilter: HomeMediaFilter,
