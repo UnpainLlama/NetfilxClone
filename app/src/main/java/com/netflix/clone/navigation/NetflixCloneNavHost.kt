@@ -52,7 +52,11 @@ fun NetflixCloneNavHost(
         }
         composable<Screen.MyNetflix> {
             val viewModel = koinViewModel<MyNetflixViewModel>()
-            MyNetflixScreen(uiState = viewModel.uiState)
+            MyNetflixScreen(
+                uiState = viewModel.uiState,
+                onMovieClick = { id -> navController.navigate(Screen.MovieScreen(id)) },
+                onTvClick = { id -> navController.navigate(Screen.TvScreen(id)) },
+            )
         }
         composable<Screen.MovieScreen>(
             deepLinks =
@@ -61,9 +65,8 @@ fun NetflixCloneNavHost(
             val viewModel = koinViewModel<MovieViewModel>()
             MovieScreen(
                 uiState = viewModel.uiState,
-                onNavigateUp = {
-                    navController.navigateUp()
-                },
+                onNavigateUp = { navController.navigateUp() },
+                onToggleMyList = viewModel::toggleMyList,
             )
         }
         composable<Screen.TvScreen>(
@@ -73,9 +76,8 @@ fun NetflixCloneNavHost(
             val viewModel = koinViewModel<TvViewModel>()
             TvScreen(
                 uiState = viewModel.uiState,
-                onNavigateUp = {
-                    navController.navigateUp()
-                },
+                onNavigateUp = { navController.navigateUp() },
+                onToggleMyList = viewModel::toggleMyList,
             )
         }
         composable<Screen.Search> {
