@@ -400,7 +400,10 @@ private fun HomePoster(
 ) {
     val candidate = mediaId?.let { PreviewCandidate("$mediaType:$it", it, mediaType) }
     MovieListItem(
-        onClick = onClick,
+        onClick = {
+            candidate?.let { onPreviewCandidateChange(it, false) }
+            onClick()
+        },
         posterPath = posterPath,
         contentDescription = contentDescription,
         modifier = modifier,
