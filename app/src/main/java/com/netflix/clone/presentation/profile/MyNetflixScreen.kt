@@ -63,12 +63,16 @@ import com.netflix.clone.presentation.theme.NetflixCloneTheme
 fun MyNetflixScreen(
     uiState: MyNetflixUiState,
     modifier: Modifier = Modifier,
+    onMovieClick: (Int) -> Unit,
+    onTvClick: (Int) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     Box(modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection)) {
         MyNetflixScreenContent(
             uiState = uiState,
+            onMovieClick = onMovieClick,
+            onTvClick = onTvClick,
             modifier =
                 Modifier
                     .verticalScroll(rememberScrollState())
@@ -108,6 +112,8 @@ fun MyNetflixScreen(
 @Composable
 private fun MyNetflixScreenContent(
     uiState: MyNetflixUiState,
+    onMovieClick: (Int) -> Unit,
+    onTvClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.padding(vertical = 12.dp)) {
@@ -142,12 +148,17 @@ private fun MyNetflixScreenContent(
             modifier = Modifier.clickable(onClick = { /*TODO*/ }),
         )
         MyList(
-            onItemClick = { /*TODO*/ },
+            onItemClick = { item ->
+                when (item.mediaType) {
+                    "movie" -> item.id?.let(onMovieClick)
+                    "tv" -> item.id?.let(onTvClick)
+                }
+            },
             items = uiState.myList.collectAsLazyPagingItems(),
             modifier = Modifier.padding(top = 8.dp),
         )
         NowPlayingMovies(
-            onItemClick = { /*TODO*/ },
+            onItemClick = onMovieClick,
             items = uiState.nowPlayingMovies.collectAsLazyPagingItems(),
             modifier = Modifier.padding(top = 12.dp),
         )
@@ -194,7 +205,7 @@ private fun MyNetflixListItem(
 
 @Composable
 private fun MyList(
-    onItemClick: (id: Int) -> Unit,
+    onItemClick: (UserList) -> Unit,
     items: LazyPagingItems<UserList>,
     modifier: Modifier = Modifier,
 ) {
@@ -222,7 +233,7 @@ private fun MyList(
                     ) { index ->
                         items[index]?.let { item ->
                             MovieListItem(
-                                onClick = { item.id?.let(onItemClick) },
+                                onClick = { onItemClick(item) },
                                 posterPath = item.posterPath,
                                 modifier = Modifier.width(100.dp),
                             )
@@ -280,6 +291,6 @@ private fun NowPlayingMovies(
 @Composable
 private fun MyNetflixScreenPreview() {
     NetflixCloneTheme {
-        MyNetflixScreen(uiState = MyNetflixUiState(), modifier = Modifier.fillMaxSize())
+        MyNetflixScreen(uiState = MyNetflixUiState(), modifier = Modifier.fillMaxSize(), onMovieClick = {}, onTvClick = {})
     }
 }
