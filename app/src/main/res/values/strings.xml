@@ -29,6 +29,12 @@
     <string name="top_rated_tv_shows">Top Rated TV Shows</string>
     <string name="today_s_top_picks_for_you">Today&apos;s Top Picks for You</string>
     <string name="home_filter_all">All</string>
+    <string name="movies">Movies</string>
+    <string name="tv_shows">TV Shows</string>
+    <string name="search">Search</string>
+    <string name="trending_now">TRENDING NOW</string>
+    <string name="discover_next_favourite">Discover your next favourite</string>
+    <string name="more_info">More Info</string>
     <string name="home_loading_titles">Loading titles…</string>
     <string name="home_empty_titles">No titles available right now.</string>
     <string name="home_load_error">Could not load titles.</string>
