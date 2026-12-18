@@ -16,6 +16,7 @@ import com.netflix.clone.data.remote.dto.movie.details.MovieDetailsDto
 import com.netflix.clone.data.remote.dto.search.SearchResultDto
 import com.netflix.clone.data.remote.dto.series.details.SeriesDetailsDto
 import com.netflix.clone.data.remote.dto.trending.TrendingDto
+import com.netflix.clone.data.remote.dto.video.VideoResultDto
 import com.netflix.clone.data.remote.mediator.NowPlayingMoviesRemoteMediator
 import com.netflix.clone.data.remote.mediator.PopularMoviesRemoteMediator
 import com.netflix.clone.data.remote.mediator.PopularTvRemoteMediator
@@ -137,6 +138,31 @@ class MovieRepositoryImpl(
 
     override suspend fun searchMulti(query: String, language: String): List<SearchResultDto> =
         movieApi.searchMulti(query = query, language = language).results
+
+
+    override suspend fun getTrailerKey(mediaId: Int, mediaType: String): String? {
+        val videos =
+            when (mediaType) {
+                "movie" -> movieApi.getMovieVideos(mediaId).results
+                "tv" -> movieApi.getSeriesVideos(mediaId).results
+                else -> emptyList()
+            }
+
+        return videos
+            .asSequence()
+            .filter { video ->
+                video.site.equals("YouTube", ignoreCase = true) &&
+                    video.type in setOf("Trailer", "Teaser") &&
+                    video.key?.matches(Regex("[A-Za-z0-9_-]{11}")) == true
+            }
+            .sortedWith(
+                compareByDescending<VideoResultDto> { it.official == true }
+                    .thenByDescending { it.type == "Trailer" }
+                    .thenByDescending { it.publishedAt.orEmpty() },
+            )
+            .firstOrNull()
+            ?.key
+    }
 
     override suspend fun getTrending(
         timeWindow: TimeWindow,
