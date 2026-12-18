@@ -6,8 +6,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
-import com.netflix.clone.presentation.games.GamesScreen
-import com.netflix.clone.presentation.games.GamesViewModel
 import com.netflix.clone.presentation.home.HomeScreen
 import com.netflix.clone.presentation.home.HomeViewModel
 import com.netflix.clone.presentation.movie.MovieScreen
@@ -48,10 +46,6 @@ fun NetflixCloneNavHost(
                 },
             )
         }
-        composable<Screen.Games> {
-            val viewModel = koinViewModel<GamesViewModel>()
-            GamesScreen(uiState = viewModel.uiState)
-        }
         composable<Screen.NewsAndHot> {
             val viewModel = koinViewModel<NewsAndHotViewModel>()
             NewsAndHotScreen(uiState = viewModel.uiState)
@@ -88,8 +82,14 @@ fun NetflixCloneNavHost(
             val viewModel = koinViewModel<SearchViewModel>()
             SearchScreen(
                 uiState = viewModel.uiState,
-                onNavigateUp = {
-                    navController.navigateUp()
+                onNavigateUp = { navController.navigateUp() },
+                onQueryChange = viewModel::onQueryChanged,
+                onClearQuery = viewModel::clearQuery,
+                onResultClick = { result ->
+                    when (result.mediaType) {
+                        "movie" -> result.id?.let { navController.navigate(Screen.MovieScreen(it)) }
+                        "tv" -> result.id?.let { navController.navigate(Screen.TvScreen(it)) }
+                    }
                 },
             )
         }
