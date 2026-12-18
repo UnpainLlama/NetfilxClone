@@ -138,7 +138,7 @@ class MovieRepositoryImpl(
     ): MovieDetailsDto = movieApi.getMovieDetails(movieId, appendToResponse, language)
 
     override suspend fun searchMulti(query: String, language: String): List<SearchResultDto> =
-        movieApi.searchMulti(query = query, language = language).results
+        movieApi.searchMulti(query = query, language = language).results.filter { it.mediaType == "movie" || it.mediaType == "tv" }
 
 
     override suspend fun getTrailerKey(mediaId: Int, mediaType: String): String? {
