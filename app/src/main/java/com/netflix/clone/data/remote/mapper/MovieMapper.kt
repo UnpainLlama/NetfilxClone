@@ -29,6 +29,7 @@ fun MovieDetailsDto.toMovieDetails(): MovieDetails =
         releaseDate = releaseDate,
         runtime = runtime,
         title = title,
+        voteAverage = voteAverage,
     )
 
 fun MovieResult.toMovie(): Movie =
@@ -116,6 +117,7 @@ fun MovieDetailsWithRecommendations.toMovieDetails(): MovieDetails =
         releaseDate = movieDetails.releaseDate,
         runtime = movieDetails.runtime,
         title = movieDetails.title,
+        voteAverage = movieDetails.voteAverage,
     )
 
 fun MovieRecommendationEntity.toMovie(): Movie =
@@ -142,6 +144,7 @@ fun MovieDetails.toMovieDetailsWithRecommendations(lastUpdated: Long): MovieDeta
                 releaseDate = releaseDate,
                 runtime = runtime,
                 title = title,
+                voteAverage = voteAverage,
             ),
         recommendations = recommendations?.map { it.toRecommendationEntity() } ?: emptyList(),
     )
