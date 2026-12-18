@@ -7,4 +7,5 @@ data class SeriesSeason(
     val name: String? = null,
     val overview: String? = null,
     val posterPath: String? = null,
+    val seasonNumber: Int? = null,
 )
