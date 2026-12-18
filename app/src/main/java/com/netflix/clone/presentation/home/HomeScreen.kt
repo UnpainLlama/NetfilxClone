@@ -41,6 +41,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -109,7 +112,8 @@ fun HomeScreen(
     val scrollState = rememberScrollState()
     val filterVisible by remember { derivedStateOf { scrollState.lastScrolledBackward || scrollState.value < 200 } }
     val filters = stringArrayResource(R.array.home_filters)
-    val featuredTitle = uiState.trendingResource.data?.firstOrNull { it.id != null && (it.mediaType == "movie" || it.mediaType == "tv") }
+    var selectedFilter by rememberSaveable { mutableStateOf("All") }
+    val featuredTitle = uiState.trendingResource.data?.firstOrNull { it.id != null && (it.mediaType == "movie" || it.mediaType == "tv") && (selectedFilter == "All" || (selectedFilter == "Movies" && it.mediaType == "movie") || (selectedFilter == "TV Shows" && it.mediaType == "tv")) }
     val featuredImageUrl = featuredTitle?.backdropPath?.let { "https://image.tmdb.org/t/p/w780$it" }
 
     NetflixCloneDynamicTheme(
@@ -137,6 +141,7 @@ fun HomeScreen(
             HomeScreenContent(
                 uiState = uiState,
                 featuredTitle = featuredTitle,
+                selectedFilter = selectedFilter,
                 onFeaturedClick = {
                     when (featuredTitle?.mediaType) {
                         "movie" -> featuredTitle.id?.let(navigateToMovieScreen)
@@ -187,28 +192,15 @@ fun HomeScreen(
                                 .padding(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
+                        FilterChip(onClick = { selectedFilter = "All" }, label = { Text("All") }, selected = selectedFilter == "All", shape = MaterialTheme.shapes.large)
                         filters.forEach {
                             FilterChip(
-                                onClick = { /*TODO*/ },
-                                label = {
-                                    Text(text = it)
-                                },
-                                selected = false,
+                                onClick = { selectedFilter = it },
+                                label = { Text(text = it) },
+                                selected = selectedFilter == it,
                                 shape = MaterialTheme.shapes.large,
                             )
                         }
-                        FilterChip(
-                            onClick = { /*TODO*/ },
-                            label = {
-                                Text(text = stringResource(R.string.categories))
-                            },
-                            selected = false,
-                            trailingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.KeyboardArrowDown,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
                             },
                             shape = MaterialTheme.shapes.large,
                         )
@@ -267,6 +259,7 @@ private fun FeaturedHero(
 fun HomeScreenContent(
     uiState: HomeUiState,
     featuredTitle: Trending?,
+    selectedFilter: String,
     onFeaturedClick: () -> Unit,
     modifier: Modifier = Modifier,
     navigateToMovieScreen: (id: Int) -> Unit,
@@ -274,20 +267,16 @@ fun HomeScreenContent(
 ) {
     Column(modifier = modifier.padding(vertical = 12.dp)) {
         FeaturedHero(featuredTitle = featuredTitle, onClick = onFeaturedClick)
-        PopularMovies(
-            items = uiState.popularMovies.collectAsLazyPagingItems(),
-            onItemClick = navigateToMovieScreen,
-        )
-        TopRatedSeries(
-            items = uiState.topRatedSeries.collectAsLazyPagingItems(),
-            onItemClick = navigateToTvScreen,
-        )
-        PopularSeries(
-            items = uiState.popularSeries.collectAsLazyPagingItems(),
-            onItemClick = navigateToTvScreen,
-        )
+        if (selectedFilter != "TV Shows") {
+            PopularMovies(items = uiState.popularMovies.collectAsLazyPagingItems(), onItemClick = navigateToMovieScreen)
+        }
+        if (selectedFilter != "Movies") {
+            TopRatedSeries(items = uiState.topRatedSeries.collectAsLazyPagingItems(), onItemClick = navigateToTvScreen)
+            PopularSeries(items = uiState.popularSeries.collectAsLazyPagingItems(), onItemClick = navigateToTvScreen)
+        }
         Trending(
             uiState = uiState,
+            selectedFilter = selectedFilter,
             onItemClick = { item ->
                 when (item.mediaType) {
                     "movie" -> item.id?.let(navigateToMovieScreen)
@@ -425,10 +414,11 @@ private fun PopularSeries(
 @Composable
 private fun Trending(
     uiState: HomeUiState,
+    selectedFilter: String,
     onItemClick: (Trending) -> Unit,
 ) {
     if (uiState.trendingResource is Resource.Success) {
-        val popularList = uiState.trendingResource.data.orEmpty()
+        val popularList = uiState.trendingResource.data.orEmpty().filter { result -> selectedFilter == "All" || (selectedFilter == "Movies" && result.mediaType == "movie") || (selectedFilter == "TV Shows" && result.mediaType == "tv") }
         Column {
             Text(
                 text = stringResource(R.string.today_s_top_picks_for_you),
@@ -447,7 +437,7 @@ private fun Trending(
                 content = {
                     items(
                         items = popularList,
-                        key = { it.id!! },
+                        key = { "${it.mediaType}_${it.id ?: it.hashCode()}" },
                     ) { result ->
                         MovieListItem(
                             onClick = { onItemClick(result) },
