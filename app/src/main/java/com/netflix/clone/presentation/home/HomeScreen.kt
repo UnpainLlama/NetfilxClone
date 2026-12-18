@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -78,6 +79,7 @@ import com.netflix.clone.presentation.theme.NetflixCloneTheme
 fun HomeScreen(
     uiState: HomeUiState,
     modifier: Modifier = Modifier,
+    onRetryTrending: () -> Unit,
     navigateToMovieScreen: (id: Int) -> Unit,
     navigateToTvScreen: (id: Int) -> Unit,
     navigateToSearchScreen: () -> Unit,
@@ -260,6 +262,7 @@ fun HomeScreenContent(
     uiState: HomeUiState,
     featuredTitle: Trending?,
     selectedFilter: String,
+    onRetryTrending: () -> Unit,
     onFeaturedClick: () -> Unit,
     modifier: Modifier = Modifier,
     navigateToMovieScreen: (id: Int) -> Unit,
@@ -277,6 +280,7 @@ fun HomeScreenContent(
         Trending(
             uiState = uiState,
             selectedFilter = selectedFilter,
+            onRetry = onRetryTrending,
             onItemClick = { item ->
                 when (item.mediaType) {
                     "movie" -> item.id?.let(navigateToMovieScreen)
@@ -292,6 +296,7 @@ private fun PopularMovies(
     items: LazyPagingItems<Movie>,
     onItemClick: (id: Int) -> Unit,
 ) {
+    PagingEmptyState(items = items, title = stringResource(R.string.popular_movies))
     if (items.loadState.refresh !is LoadState.Loading && items.itemCount > 0) {
         Column {
             Text(
@@ -333,6 +338,7 @@ private fun TopRatedSeries(
     items: LazyPagingItems<Series>,
     onItemClick: (id: Int) -> Unit,
 ) {
+    PagingEmptyState(items = items, title = stringResource(R.string.top_rated_tv_shows))
     if (items.loadState.refresh !is LoadState.Loading && items.itemCount > 0) {
         Column {
             Text(
@@ -374,6 +380,7 @@ private fun PopularSeries(
     items: LazyPagingItems<Series>,
     onItemClick: (id: Int) -> Unit,
 ) {
+    PagingEmptyState(items = items, title = stringResource(R.string.only_on_netflix))
     if (items.loadState.refresh !is LoadState.Loading && items.itemCount > 0) {
         Column {
             Text(
@@ -415,10 +422,31 @@ private fun PopularSeries(
 private fun Trending(
     uiState: HomeUiState,
     selectedFilter: String,
+    onRetry: () -> Unit,
     onItemClick: (Trending) -> Unit,
 ) {
+    if (uiState.trendingResource is Resource.Loading) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CircularProgressIndicator()
+            Text("Loading recommendations", color = ExtendedTheme.colors.neutralWhite)
+        }
+    }
+    if (uiState.trendingResource is Resource.Error) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+            Text(
+                text = uiState.trendingResource.message?.asString().orEmpty().ifBlank { "Recommendations couldn't be loaded." },
+                color = ExtendedTheme.colors.neutralWhite,
+            )
+            Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+        }
+    }
     if (uiState.trendingResource is Resource.Success) {
         val popularList = uiState.trendingResource.data.orEmpty().filter { result -> selectedFilter == "All" || (selectedFilter == "Movies" && result.mediaType == "movie") || (selectedFilter == "TV Shows" && result.mediaType == "tv") }
+        if (popularList.isEmpty()) return
         Column {
             Text(
                 text = stringResource(R.string.today_s_top_picks_for_you),
@@ -451,6 +479,48 @@ private fun Trending(
     }
 }
 
+
+@Composable
+private fun <T : Any> PagingEmptyState(
+    items: LazyPagingItems<T>,
+    title: String,
+) {
+    if (items.itemCount > 0) return
+    when (val state = items.loadState.refresh) {
+        is LoadState.Loading -> {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CircularProgressIndicator()
+                Text(
+                    text = stringResource(R.string.home_loading_section, title),
+                    color = ExtendedTheme.colors.neutralWhite,
+                )
+            }
+        }
+        is LoadState.Error -> {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Text(
+                    text = stringResource(R.string.home_load_error, title),
+                    color = ExtendedTheme.colors.neutralWhite,
+                )
+                Button(onClick = items::retry) { Text(stringResource(R.string.retry)) }
+            }
+        }
+        is LoadState.NotLoading -> {
+            if (state.endOfPaginationReached) {
+                Text(
+                    text = stringResource(R.string.home_empty_section, title),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    color = ExtendedTheme.colors.neutralWhite,
+                )
+            }
+        }
+    }
+}
+
 @Preview
 @Composable
 private fun HomeScreenPreview() {
@@ -463,6 +533,7 @@ private fun HomeScreenPreview() {
                     .background(ExtendedTheme.colors.neutralBlack),
             navigateToMovieScreen = {},
             navigateToTvScreen = {},
+            onRetryTrending = {},
             navigateToSearchScreen = {},
         )
     }
