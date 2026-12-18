@@ -109,7 +109,7 @@ fun HomeScreen(
     val scrollState = rememberScrollState()
     val filterVisible by remember { derivedStateOf { scrollState.lastScrolledBackward || scrollState.value < 200 } }
     val filters = stringArrayResource(R.array.home_filters)
-    val featuredTitle = uiState.trendingResource.data?.firstOrNull { it.id != null }
+    val featuredTitle = uiState.trendingResource.data?.firstOrNull { it.id != null && (it.mediaType == "movie" || it.mediaType == "tv") }
     val featuredImageUrl = featuredTitle?.backdropPath?.let { "https://image.tmdb.org/t/p/w780$it" }
 
     NetflixCloneDynamicTheme(
