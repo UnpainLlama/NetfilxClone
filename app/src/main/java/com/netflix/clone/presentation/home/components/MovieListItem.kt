@@ -28,7 +28,7 @@ fun MovieListItem(
             model =
                 ImageRequest
                     .Builder(LocalContext.current)
-                    .data("${Constants.TMDB_POSTER_PREFIX}$posterPath")
+                    .data(posterPath?.let { "${Constants.TMDB_POSTER_PREFIX}$it" })
                     .crossfade(true)
                     .build(),
             contentDescription = contentDescription,
@@ -36,7 +36,7 @@ fun MovieListItem(
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(ratio),
-            contentScale = ContentScale.FillBounds,
+            contentScale = ContentScale.Crop,
         )
     }
 }
