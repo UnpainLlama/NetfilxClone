@@ -25,6 +25,8 @@ fun SeriesDetailsDto.toSeriesDetails(): SeriesDetails =
         name = name,
         numberOfSeasons = numberOfSeasons,
         overview = overview,
+        posterPath = posterPath,
+        voteAverage = voteAverage,
         recommendations = recommendations?.results?.map { it.toSeries() },
         seasons = seasons?.map { it.toSeriesSeason() },
     )
@@ -37,6 +39,7 @@ fun Season.toSeriesSeason(): SeriesSeason =
         name = name,
         overview = overview,
         posterPath = posterPath,
+        seasonNumber = seasonNumber,
     )
 
 fun SeriesResult.toSeries(): Series =
@@ -101,6 +104,7 @@ fun SeriesDetailsWithSeasons.toSeriesDetails(): SeriesDetails =
         name = seriesDetails.name,
         numberOfSeasons = seriesDetails.numberOfSeasons,
         overview = seriesDetails.overview,
+        posterPath = seriesDetails.posterPath,
         recommendations = recommendations.map { it.toSeries() },
         seasons = seasons.map { it.toSeriesSeason() },
     )
@@ -113,6 +117,7 @@ fun SeriesSeasonEntity.toSeriesSeason(): SeriesSeason =
         name = name,
         overview = overview,
         posterPath = posterPath,
+        seasonNumber = seasonNumber,
     )
 
 fun SeriesDetails.toSeriesDetailsWithSeasons(lastUpdated: Long): SeriesDetailsWithSeasons =
@@ -129,6 +134,8 @@ fun SeriesDetails.toSeriesDetailsWithSeasons(lastUpdated: Long): SeriesDetailsWi
                 name = name,
                 numberOfSeasons = numberOfSeasons,
                 overview = overview,
+                posterPath = posterPath,
+                voteAverage = voteAverage,
             ),
         recommendations = recommendations?.map { it.toSeriesRecommendationEntity() } ?: emptyList(),
         seasons = seasons?.map { it.toSeriesSeasonEntity(id) } ?: emptyList(),
@@ -143,6 +150,7 @@ fun SeriesSeason.toSeriesSeasonEntity(seriesId: Int): SeriesSeasonEntity =
         overview = overview,
         posterPath = posterPath,
         seriesId = seriesId,
+        seasonNumber = seasonNumber,
     )
 
 fun SeriesRecommendationEntity.toSeries(): Series =
