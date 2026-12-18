@@ -152,7 +152,7 @@ class MovieRepositoryImpl(
             .asSequence()
             .filter { video ->
                 video.site?.equals("YouTube", ignoreCase = true) == true &&
-                    video.type in setOf("Trailer", "Teaser") &&
+                    (video.type == "Trailer" || video.type == "Teaser") &&
                     video.key?.matches(Regex("[A-Za-z0-9_-]{11}")) == true
             }
             .sortedWith(
