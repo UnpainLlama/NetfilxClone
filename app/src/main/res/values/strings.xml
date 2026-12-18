@@ -17,28 +17,36 @@
     <string name="download_season_1">Download Season 1</string>
     <string name="episodes">Episodes</string>
     <string name="_1st_season">1st Season</string>
-    <string name="popular_games">Popular Games</string>
-    <string name="mobile_games">Mobile Games</string>
     <string name="trailers_you_have_watched">Trailers You Have Watched</string>
-    <string name="search_games_shows_movies">Search games, shows, movies…</string>
-    <string name="recommended_mobile_games">Recommended Mobile Games</string>
     <string name="recommended_tv_shows_movies">Recommended TV Shows &amp; Movies</string>
     <string name="categories">Categories</string>
     <string name="popular_movies">Popular Movies</string>
+    <string name="popular_tv_shows">Popular TV Shows</string>
     <string name="top_rated_tv_shows">Top Rated TV Shows</string>
-    <string name="only_on_netflix">Only on Netflix</string>
     <string name="today_s_top_picks_for_you">Today\'s Top Picks for You</string>
+    <string name="home_filter_all">All</string>
+    <string name="movies">Movies</string>
+    <string name="tv_shows">TV Shows</string>
+    <string name="search">Search</string>
+    <string name="trending_now">TRENDING NOW</string>
+    <string name="discover_next_favourite">Discover your next favourite</string>
+    <string name="more_info">More Info</string>
+    <string name="mute_preview">Mute preview</string>
+    <string name="unmute_preview">Unmute preview</string>
+    <string name="home_settings">Home settings</string>
+    <string name="autoplay_previews">Autoplay previews</string>
+    <string name="autoplay_previews_description">Play muted YouTube previews while browsing</string>
+    <string name="home_loading_titles">Loading titles…</string>
+    <string name="home_empty_titles">No titles available right now.</string>
+    <string name="home_load_error">Could not load titles.</string>
+    <string name="retry">Retry</string>
 
     <!-- Labels -->
     <string name="label_home">Home</string>
-    <string name="label_games">Games</string>
-    <string name="label_news_and_hot">News &amp; Hot</string>
     <string name="label_my_netflix">My Netflix</string>
 
     <!-- Titles -->
-    <string name="title_news_and_hot_screen">News &amp; Hot</string>
     <string name="title_my_netflix_screen">My Netflix</string>
-    <string name="title_games_screen">Games</string>
 
     <!-- Errors -->
     <string name="error_unexpected">An unexpected error occurred.</string>

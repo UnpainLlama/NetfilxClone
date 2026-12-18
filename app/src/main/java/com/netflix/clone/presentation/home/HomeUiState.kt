@@ -15,4 +15,7 @@ data class HomeUiState(
         MutableStateFlow(PagingData.empty()),
     val topRatedSeries: MutableStateFlow<PagingData<Series>> =
         MutableStateFlow(PagingData.empty()),
+    val trailerKeys: Map<String, String?> = emptyMap(),
+    val loadingTrailerKeys: Set<String> = emptySet(),
+    val autoplayPreviewsEnabled: Boolean = true,
 )

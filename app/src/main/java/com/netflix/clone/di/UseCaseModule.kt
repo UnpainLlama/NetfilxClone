@@ -8,6 +8,7 @@ import com.netflix.clone.domain.usecase.GetSeriesDetailsUseCase
 import com.netflix.clone.domain.usecase.GetSavedListUseCase
 import com.netflix.clone.domain.usecase.GetTopRatedSeriesUseCase
 import com.netflix.clone.domain.usecase.GetTrendingUseCase
+import com.netflix.clone.domain.usecase.GetTrailerKeyUseCase
 import com.netflix.clone.domain.usecase.GetUpcomingMoviesUseCase
 import com.netflix.clone.domain.usecase.GetUserListUseCase
 import org.koin.core.module.dsl.singleOf
@@ -24,5 +25,6 @@ val useCaseModule =
         singleOf(::GetSeriesDetailsUseCase)
         singleOf(::GetTopRatedSeriesUseCase)
         singleOf(::GetTrendingUseCase)
+        singleOf(::GetTrailerKeyUseCase)
         singleOf(::GetUpcomingMoviesUseCase)
     }
