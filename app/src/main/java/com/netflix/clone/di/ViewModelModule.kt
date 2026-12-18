@@ -2,7 +2,6 @@ package com.netflix.clone.di
 
 import com.netflix.clone.presentation.home.HomeViewModel
 import com.netflix.clone.presentation.movie.MovieViewModel
-import com.netflix.clone.presentation.news.NewsAndHotViewModel
 import com.netflix.clone.presentation.profile.MyNetflixViewModel
 import com.netflix.clone.presentation.search.SearchViewModel
 import com.netflix.clone.presentation.tv.TvViewModel
@@ -14,7 +13,6 @@ val viewModelModule =
         viewModelOf(::HomeViewModel)
         viewModelOf(::MovieViewModel)
         viewModelOf(::MyNetflixViewModel)
-        viewModelOf(::NewsAndHotViewModel)
         viewModelOf(::SearchViewModel)
         viewModelOf(::TvViewModel)
     }
