@@ -18,11 +18,5 @@ val topLevelRoutes =
             route = Screen.Home,
             selectedIcon = R.drawable.baseline_home_24px,
             unselectedIcon = R.drawable.outline_home_24px,
-        ),
-        TopLevelRoute(
-            labelId = R.string.label_news_and_hot,
-            route = Screen.NewsAndHot,
-            selectedIcon = R.drawable.baseline_animated_images_24px,
-            unselectedIcon = R.drawable.outline_animated_images_24px,
-        ),
+        )
     )
