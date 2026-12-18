@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,6 +64,7 @@ fun MyNetflixScreen(
     modifier: Modifier = Modifier,
     onMovieClick: (Int) -> Unit,
     onTvClick: (Int) -> Unit,
+    onSearchClick: () -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -84,15 +84,9 @@ fun MyNetflixScreen(
                 Text(text = stringResource(R.string.title_my_netflix_screen))
             },
             actions = {
-                IconButton(onClick = { /*TODO*/ }) {
+                IconButton(onClick = onSearchClick) {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                    )
-                }
-                IconButton(onClick = { /*TODO*/ }) {
-                    Icon(
-                        imageVector = Icons.Default.Menu,
                         contentDescription = null,
                     )
                 }
@@ -126,7 +120,7 @@ private fun MyNetflixScreenContent(
                     .align(Alignment.CenterHorizontally),
         )
         Text(
-            text = "John Doe",
+            text = "Guest profile",
             modifier =
                 Modifier
                     .align(Alignment.CenterHorizontally)
@@ -291,6 +285,6 @@ private fun NowPlayingMovies(
 @Composable
 private fun MyNetflixScreenPreview() {
     NetflixCloneTheme {
-        MyNetflixScreen(uiState = MyNetflixUiState(), modifier = Modifier.fillMaxSize(), onMovieClick = {}, onTvClick = {})
+        MyNetflixScreen(uiState = MyNetflixUiState(), modifier = Modifier.fillMaxSize(), onMovieClick = {}, onTvClick = {}, onSearchClick = {})
     }
 }
