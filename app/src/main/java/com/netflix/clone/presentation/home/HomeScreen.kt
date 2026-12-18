@@ -26,18 +26,23 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,6 +77,8 @@ import com.netflix.clone.presentation.theme.ExtendedTheme
 import com.netflix.clone.presentation.theme.NetflixCloneDynamicTheme
 import com.netflix.clone.presentation.theme.NetflixCloneTheme
 
+private data class PreviewCandidate(val key: String, val mediaId: Int, val mediaType: String)
+
 private enum class HomeMediaFilter {
     ALL,
     MOVIES,
@@ -84,11 +91,15 @@ fun HomeScreen(
     uiState: HomeUiState,
     modifier: Modifier = Modifier,
     onRetryTrending: () -> Unit,
+    onLoadTrailer: (Int, String) -> Unit,
+    autoplayPreviewsEnabled: Boolean,
+    onToggleAutoplayPreviews: (Boolean) -> Unit,
     navigateToMovieScreen: (id: Int) -> Unit,
     navigateToTvScreen: (id: Int) -> Unit,
     navigateToSearchScreen: () -> Unit,
 ) {
     var selectedFilter by rememberSaveable { mutableStateOf(HomeMediaFilter.ALL) }
+    var settingsExpanded by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val appBarColors =
         TopAppBarDefaults.topAppBarColors(
@@ -155,6 +166,8 @@ fun HomeScreen(
                 featuredTitle = featuredTitle,
                 selectedFilter = selectedFilter,
                 onRetryTrending = onRetryTrending,
+                onLoadTrailer = onLoadTrailer,
+                autoplayPreviewsEnabled = autoplayPreviewsEnabled,
                 onFeaturedClick = {
                     when (featuredTitle?.mediaType) {
                         "movie" -> featuredTitle.id?.let(navigateToMovieScreen)
@@ -184,6 +197,35 @@ fun HomeScreen(
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = stringResource(R.string.search),
+                            )
+                        }
+                        IconButton(onClick = { settingsExpanded = true }) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = stringResource(R.string.home_settings),
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = settingsExpanded,
+                            onDismissRequest = { settingsExpanded = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(stringResource(R.string.autoplay_previews))
+                                        Text(
+                                            stringResource(R.string.autoplay_previews_description),
+                                            style = MaterialTheme.typography.labelSmall,
+                                        )
+                                    }
+                                },
+                                trailingIcon = {
+                                    Switch(
+                                        checked = autoplayPreviewsEnabled,
+                                        onCheckedChange = onToggleAutoplayPreviews,
+                                    )
+                                },
+                                onClick = { onToggleAutoplayPreviews(!autoplayPreviewsEnabled) },
                             )
                         }
                     },
@@ -274,27 +316,54 @@ private fun HomeScreenContent(
     featuredTitle: Trending?,
     selectedFilter: HomeMediaFilter,
     onRetryTrending: () -> Unit,
+    onLoadTrailer: (Int, String) -> Unit,
+    autoplayPreviewsEnabled: Boolean,
     onFeaturedClick: () -> Unit,
     modifier: Modifier = Modifier,
     navigateToMovieScreen: (id: Int) -> Unit,
     navigateToTvScreen: (id: Int) -> Unit,
 ) {
+    var activePreview by remember { mutableStateOf<PreviewCandidate?>(null) }
+    val onPreviewCandidateChange: (PreviewCandidate, Boolean) -> Unit = { candidate, active ->
+        if (active) {
+            activePreview = candidate
+        } else if (activePreview?.key == candidate.key) {
+            activePreview = null
+        }
+    }
+    LaunchedEffect(activePreview?.key, autoplayPreviewsEnabled) {
+        activePreview?.takeIf { autoplayPreviewsEnabled }?.let { candidate ->
+            onLoadTrailer(candidate.mediaId, candidate.mediaType)
+        }
+    }
     Column(modifier = modifier.padding(vertical = 12.dp)) {
         FeaturedHero(featuredTitle = featuredTitle, onClick = onFeaturedClick)
         if (selectedFilter != HomeMediaFilter.TV) {
             PopularMovies(
                 items = uiState.popularMovies.collectAsLazyPagingItems(),
                 onItemClick = navigateToMovieScreen,
+                activePreview = activePreview,
+                uiState = uiState,
+                autoplayPreviewsEnabled = autoplayPreviewsEnabled,
+                onPreviewCandidateChange = onPreviewCandidateChange,
             )
         }
         if (selectedFilter != HomeMediaFilter.MOVIES) {
             TopRatedSeries(
                 items = uiState.topRatedSeries.collectAsLazyPagingItems(),
                 onItemClick = navigateToTvScreen,
+                activePreview = activePreview,
+                uiState = uiState,
+                autoplayPreviewsEnabled = autoplayPreviewsEnabled,
+                onPreviewCandidateChange = onPreviewCandidateChange,
             )
             PopularSeries(
                 items = uiState.popularSeries.collectAsLazyPagingItems(),
                 onItemClick = navigateToTvScreen,
+                activePreview = activePreview,
+                uiState = uiState,
+                autoplayPreviewsEnabled = autoplayPreviewsEnabled,
+                onPreviewCandidateChange = onPreviewCandidateChange,
             )
         }
         Trending(
@@ -307,6 +376,9 @@ private fun HomeScreenContent(
                 }
             },
             onRetry = onRetryTrending,
+            activePreview = activePreview,
+            autoplayPreviewsEnabled = autoplayPreviewsEnabled,
+            onPreviewCandidateChange = onPreviewCandidateChange,
         )
     }
 }
