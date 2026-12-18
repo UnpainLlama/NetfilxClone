@@ -73,6 +73,7 @@ fun MovieScreen(
     uiState: MovieUiState,
     modifier: Modifier = Modifier,
     onNavigateUp: () -> Unit,
+    onToggleMyList: () -> Unit,
 ) {
     Scaffold(
         modifier = modifier,
@@ -138,6 +139,8 @@ fun MovieScreen(
                     if (movieDetails != null) {
                         MovieContent(
                             movieDetails = movieDetails,
+                            isInMyList = uiState.isInMyList,
+                            onToggleMyList = onToggleMyList,
                             modifier = Modifier.verticalScroll(rememberScrollState()),
                         )
                     }
@@ -151,6 +154,8 @@ fun MovieScreen(
 @Composable
 private fun MovieContent(
     movieDetails: MovieDetails,
+    isInMyList: Boolean,
+    onToggleMyList: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -193,7 +198,7 @@ private fun MovieContent(
                 director = movieDetails.directors.orEmpty(),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
-            Reactions(modifier = Modifier.padding(vertical = 12.dp))
+            Reactions(isInMyList = isInMyList, onToggleMyList = onToggleMyList, modifier = Modifier.padding(vertical = 12.dp))
             Extra(movieDetails = movieDetails)
         }
     }
@@ -285,12 +290,12 @@ private fun TitleAndButtons(
 }
 
 @Composable
-private fun Reactions(modifier: Modifier = Modifier) {
+private fun Reactions(isInMyList: Boolean, onToggleMyList: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier = modifier) {
         ReactionButton(
-            onClick = {},
+            onClick = onToggleMyList,
             icon = Icons.Default.Add,
-            label = stringResource(R.string.my_list),
+            label = if (isInMyList) "In My List" else stringResource(R.string.my_list),
         )
         ReactionButton(
             onClick = {},
@@ -395,6 +400,7 @@ private fun ContentScreenPreview() {
             uiState = MovieUiState(movieDetailsResource = Resource.Success(MovieDetails())),
             modifier = Modifier.fillMaxSize(),
             onNavigateUp = {},
+            onToggleMyList = {},
         )
     }
 }

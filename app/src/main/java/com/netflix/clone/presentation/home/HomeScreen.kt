@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -24,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,14 +36,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
@@ -49,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -58,7 +64,7 @@ import com.netflix.clone.R
 import com.netflix.clone.core.utils.Resource
 import com.netflix.clone.domain.model.movie.Movie
 import com.netflix.clone.domain.model.series.Series
-import com.netflix.clone.presentation.home.components.MovieCard
+import com.netflix.clone.domain.model.trending.Trending
 import com.netflix.clone.presentation.home.components.MovieListItem
 import com.netflix.clone.presentation.theme.ExtendedTheme
 import com.netflix.clone.presentation.theme.NetflixCloneDynamicTheme
@@ -103,9 +109,11 @@ fun HomeScreen(
     val scrollState = rememberScrollState()
     val filterVisible by remember { derivedStateOf { scrollState.lastScrolledBackward || scrollState.value < 200 } }
     val filters = stringArrayResource(R.array.home_filters)
+    val featuredTitle = uiState.trendingResource.data?.firstOrNull { it.id != null && (it.mediaType == "movie" || it.mediaType == "tv") }
+    val featuredImageUrl = featuredTitle?.backdropPath?.let { "https://image.tmdb.org/t/p/w780$it" }
 
     NetflixCloneDynamicTheme(
-        "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjZ8ohCXR_9pNW208fEDguPU1-K3Uc5fAliCB_cX3CTo9CfYBhu2uCPQ1pTTQQpEYfrlYoGoj15j3LIhblnKhta4huY3QcDmZad4E3q-51rCjRTUNbpO_4WiVBilN97cnLSFQA7KZCzjtLJ3l6-XCfmPd5rKg_GnOGSGeAu6h7tb6v91QANtnijmbuQnCX3/s4096/MV5BMjEzN2ZjYjUtZTI3NC00MzMyLWJiNDAtMDBiZGEzNTBiY2RkXkEyXkFqcGc@._V1_.jpg",
+        featuredImageUrl ?: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjZ8ohCXR_9pNW208fEDguPU1-K3Uc5fAliCB_cX3CTo9CfYBhu2uCPQ1pTTQQpEYfrlYoGoj15j3LIhblnKhta4huY3QcDmZad4E3q-51rCjRTUNbpO_4WiVBilN97cnLSFQA7KZCzjtLJ3l6-XCfmPd5rKg_GnOGSGeAu6h7tb6v91QANtnijmbuQnCX3/s4096/MV5BMjEzN2ZjYjUtZTI3NC00MzMyLWJiNDAtMDBiZGEzNTBiY2RkXkEyXkFqcGc@._V1_.jpg",
     ) {
         val colorStops =
             arrayOf(
@@ -128,6 +136,13 @@ fun HomeScreen(
             )
             HomeScreenContent(
                 uiState = uiState,
+                featuredTitle = featuredTitle,
+                onFeaturedClick = {
+                    when (featuredTitle?.mediaType) {
+                        "movie" -> featuredTitle.id?.let(navigateToMovieScreen)
+                        "tv" -> featuredTitle.id?.let(navigateToTvScreen)
+                    }
+                },
                 modifier =
                     Modifier
                         .verticalScroll(scrollState)
@@ -204,19 +219,61 @@ fun HomeScreen(
     }
 }
 
+
+@Composable
+private fun FeaturedHero(
+    featuredTitle: Trending?,
+    onClick: () -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxWidth().height(430.dp)) {
+        AsyncImage(
+            model = featuredTitle?.backdropPath?.let { "https://image.tmdb.org/t/p/w780$it" } ?: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjZ8ohCXR_9pNW208fEDguPU1-K3Uc5fAliCB_cX3CTo9CfYBhu2uCPQ1pTTQQpEYfrlYoGoj15j3LIhblnKhta4huY3QcDmZad4E3q-51rCjRTUNbpO_4WiVBilN97cnLSFQA7KZCzjtLJ3l6-XCfmPd5rKg_GnOGSGeAu6h7tb6v91QANtnijmbuQnCX3/s4096/MV5BMjEzN2ZjYjUtZTI3NC00MzMyLWJiNDAtMDBiZGEzNTBiY2RkXkEyXkFqcGc@._V1_.jpg",
+            contentDescription = featuredTitle?.title ?: featuredTitle?.name,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+        )
+        Box(
+            modifier = Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    listOf(Color.Transparent, Color.Black.copy(alpha = 0.88f)),
+                ),
+            ),
+        )
+        Column(
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(24.dp),
+            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = "TRENDING NOW",
+                color = ExtendedTheme.colors.neutralWhite,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(
+                text = featuredTitle?.title ?: featuredTitle?.name ?: "Discover your next favourite",
+                color = ExtendedTheme.colors.neutralWhite,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineLarge,
+            )
+            Button(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                Icon(Icons.Default.Info, contentDescription = null)
+                Text("More Info", modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+    }
+}
+
 @Composable
 fun HomeScreenContent(
     uiState: HomeUiState,
+    featuredTitle: Trending?,
+    onFeaturedClick: () -> Unit,
     modifier: Modifier = Modifier,
     navigateToMovieScreen: (id: Int) -> Unit,
     navigateToTvScreen: (id: Int) -> Unit,
 ) {
     Column(modifier = modifier.padding(vertical = 12.dp)) {
-        MovieCard(
-            genres = listOf("Drama", "Thriller", "Crime"),
-            posterPath = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjZ8ohCXR_9pNW208fEDguPU1-K3Uc5fAliCB_cX3CTo9CfYBhu2uCPQ1pTTQQpEYfrlYoGoj15j3LIhblnKhta4huY3QcDmZad4E3q-51rCjRTUNbpO_4WiVBilN97cnLSFQA7KZCzjtLJ3l6-XCfmPd5rKg_GnOGSGeAu6h7tb6v91QANtnijmbuQnCX3/s4096/MV5BMjEzN2ZjYjUtZTI3NC00MzMyLWJiNDAtMDBiZGEzNTBiY2RkXkEyXkFqcGc@._V1_.jpg",
-            modifier = Modifier.padding(16.dp),
-        )
+        FeaturedHero(featuredTitle = featuredTitle, onClick = onFeaturedClick)
         PopularMovies(
             items = uiState.popularMovies.collectAsLazyPagingItems(),
             onItemClick = navigateToMovieScreen,
@@ -227,11 +284,16 @@ fun HomeScreenContent(
         )
         PopularSeries(
             items = uiState.popularSeries.collectAsLazyPagingItems(),
-            onItemClick = { /*TODO*/ },
+            onItemClick = navigateToTvScreen,
         )
         Trending(
             uiState = uiState,
-            onItemClick = { /*TODO*/ },
+            onItemClick = { item ->
+                when (item.mediaType) {
+                    "movie" -> item.id?.let(navigateToMovieScreen)
+                    "tv" -> item.id?.let(navigateToTvScreen)
+                }
+            },
         )
     }
 }
@@ -363,7 +425,7 @@ private fun PopularSeries(
 @Composable
 private fun Trending(
     uiState: HomeUiState,
-    onItemClick: (id: Int) -> Unit,
+    onItemClick: (Trending) -> Unit,
 ) {
     if (uiState.trendingResource is Resource.Success) {
         val popularList = uiState.trendingResource.data.orEmpty()
@@ -388,7 +450,7 @@ private fun Trending(
                         key = { it.id!! },
                     ) { result ->
                         MovieListItem(
-                            onClick = { result.id?.let(onItemClick) },
+                            onClick = { onItemClick(result) },
                             posterPath = result.posterPath,
                             modifier = Modifier.width(100.dp),
                         )

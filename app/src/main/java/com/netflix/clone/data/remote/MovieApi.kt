@@ -5,6 +5,7 @@ import com.netflix.clone.data.remote.dto.list.ListsDto
 import com.netflix.clone.data.remote.dto.movie.MovieListsDto
 import com.netflix.clone.data.remote.dto.movie.MovieListsRangeDto
 import com.netflix.clone.data.remote.dto.movie.details.MovieDetailsDto
+import com.netflix.clone.data.remote.dto.search.MultiSearchDto
 import com.netflix.clone.data.remote.dto.series.SeriesListsDto
 import com.netflix.clone.data.remote.dto.series.details.SeriesDetailsDto
 import com.netflix.clone.data.remote.dto.trending.TrendingDto
@@ -87,6 +88,15 @@ interface MovieApi {
         @Query("append_to_response") appendToResponse: String? = null,
         @Query("language") language: String = "en-US",
     ): MovieDetailsDto
+
+    @Headers("accept: application/json", "Authorization: Bearer ${BuildConfig.TMDB_API_TOKEN}")
+    @GET("3/search/multi")
+    suspend fun searchMulti(
+        @Query("query") query: String,
+        @Query("include_adult") includeAdult: Boolean = false,
+        @Query("language") language: String = "en-US",
+        @Query("page") page: Int = 1,
+    ): MultiSearchDto
 
     // Trending
 

@@ -1,10 +1,11 @@
 package com.netflix.clone.presentation.search
 
-import com.netflix.clone.core.utils.Resource
-import com.netflix.clone.domain.model.Game
-import com.netflix.clone.domain.model.trending.Trending
+import com.netflix.clone.data.remote.dto.search.SearchResultDto
 
 data class SearchUiState(
-    val recommendedGames: List<Game> = emptyList(),
-    val trendingResource: Resource<List<Trending>> = Resource.Empty(),
+    val query: String = "",
+    val results: List<SearchResultDto> = emptyList(),
+    val isLoading: Boolean = false,
+    val hasSearched: Boolean = false,
+    val errorMessage: String? = null,
 )

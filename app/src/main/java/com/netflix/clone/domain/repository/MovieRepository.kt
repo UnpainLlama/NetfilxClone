@@ -8,6 +8,7 @@ import com.netflix.clone.data.local.entity.movies.UpcomingMoviesEntity
 import com.netflix.clone.data.local.entity.series.PopularSeriesEntity
 import com.netflix.clone.data.local.entity.series.TopRatedSeriesEntity
 import com.netflix.clone.data.remote.dto.movie.details.MovieDetailsDto
+import com.netflix.clone.data.remote.dto.search.SearchResultDto
 import com.netflix.clone.data.remote.dto.series.details.SeriesDetailsDto
 import com.netflix.clone.data.remote.dto.trending.TrendingDto
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +21,11 @@ interface MovieRepository {
         language: String = "en-US",
         page: Int = 1,
     ): Flow<PagingData<UserListEntity>>
+
+    suspend fun getSavedList(): Flow<PagingData<UserListEntity>>
+    suspend fun addToMyList(mediaId: Int, mediaType: String, posterPath: String?)
+    suspend fun removeFromMyList(mediaId: Int, mediaType: String)
+    suspend fun isInMyList(mediaId: Int, mediaType: String): Boolean
 
     // Movie Lists
 
@@ -48,6 +54,8 @@ interface MovieRepository {
         appendToResponse: String? = null,
         language: String = "en-US",
     ): MovieDetailsDto
+
+    suspend fun searchMulti(query: String, language: String = "en-US"): List<SearchResultDto>
 
     // Trending
 

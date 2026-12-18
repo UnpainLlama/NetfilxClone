@@ -5,4 +5,5 @@ import com.netflix.clone.domain.model.movie.MovieDetails
 
 data class MovieUiState(
     val movieDetailsResource: Resource<MovieDetails> = Resource.Empty(),
+    val isInMyList: Boolean = false,
 )

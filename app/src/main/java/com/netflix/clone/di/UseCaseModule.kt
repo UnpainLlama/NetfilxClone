@@ -5,6 +5,7 @@ import com.netflix.clone.domain.usecase.GetNowPlayingMoviesUseCase
 import com.netflix.clone.domain.usecase.GetPopularMoviesUseCase
 import com.netflix.clone.domain.usecase.GetPopularSeriesUseCase
 import com.netflix.clone.domain.usecase.GetSeriesDetailsUseCase
+import com.netflix.clone.domain.usecase.GetSavedListUseCase
 import com.netflix.clone.domain.usecase.GetTopRatedSeriesUseCase
 import com.netflix.clone.domain.usecase.GetTrendingUseCase
 import com.netflix.clone.domain.usecase.GetUpcomingMoviesUseCase
@@ -15,6 +16,7 @@ import org.koin.dsl.module
 val useCaseModule =
     module {
         singleOf(::GetUserListUseCase)
+        singleOf(::GetSavedListUseCase)
         singleOf(::GetMovieDetailsUseCase)
         singleOf(::GetNowPlayingMoviesUseCase)
         singleOf(::GetPopularMoviesUseCase)

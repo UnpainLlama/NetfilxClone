@@ -13,6 +13,7 @@ import com.netflix.clone.data.local.entity.series.PopularSeriesEntity
 import com.netflix.clone.data.local.entity.series.TopRatedSeriesEntity
 import com.netflix.clone.data.remote.MovieApi
 import com.netflix.clone.data.remote.dto.movie.details.MovieDetailsDto
+import com.netflix.clone.data.remote.dto.search.SearchResultDto
 import com.netflix.clone.data.remote.dto.series.details.SeriesDetailsDto
 import com.netflix.clone.data.remote.dto.trending.TrendingDto
 import com.netflix.clone.data.remote.mediator.NowPlayingMoviesRemoteMediator
@@ -49,6 +50,24 @@ class MovieRepositoryImpl(
                 database.userListDao().pagingSource()
             },
         ).flow
+
+    override suspend fun getSavedList(): Flow<PagingData<UserListEntity>> =
+        Pager(config = PagingConfig(pageSize = NETWORK_PAGE_SIZE)) {
+            database.userListDao().pagingSource()
+        }.flow
+
+    override suspend fun addToMyList(mediaId: Int, mediaType: String, posterPath: String?) {
+        if (!database.userListDao().contains(mediaId, mediaType)) {
+            database.userListDao().insert(UserListEntity(listId = mediaId, mediaType = mediaType, posterPath = posterPath))
+        }
+    }
+
+    override suspend fun removeFromMyList(mediaId: Int, mediaType: String) {
+        database.userListDao().delete(mediaId, mediaType)
+    }
+
+    override suspend fun isInMyList(mediaId: Int, mediaType: String): Boolean =
+        database.userListDao().contains(mediaId, mediaType)
 
     override suspend fun getNowPlayingMovies(
         language: String,
@@ -115,6 +134,9 @@ class MovieRepositoryImpl(
         appendToResponse: String?,
         language: String,
     ): MovieDetailsDto = movieApi.getMovieDetails(movieId, appendToResponse, language)
+
+    override suspend fun searchMulti(query: String, language: String): List<SearchResultDto> =
+        movieApi.searchMulti(query = query, language = language).results
 
     override suspend fun getTrending(
         timeWindow: TimeWindow,
