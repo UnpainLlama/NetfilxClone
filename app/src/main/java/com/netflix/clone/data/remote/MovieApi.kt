@@ -9,6 +9,7 @@ import com.netflix.clone.data.remote.dto.search.MultiSearchDto
 import com.netflix.clone.data.remote.dto.series.SeriesListsDto
 import com.netflix.clone.data.remote.dto.series.details.SeriesDetailsDto
 import com.netflix.clone.data.remote.dto.trending.TrendingDto
+import com.netflix.clone.data.remote.dto.video.VideosDto
 import com.netflix.clone.domain.repository.TimeWindow
 import retrofit2.http.GET
 import retrofit2.http.Headers
@@ -97,6 +98,27 @@ interface MovieApi {
         @Query("language") language: String = "en-US",
         @Query("page") page: Int = 1,
     ): MultiSearchDto
+
+
+    @Headers(
+        "accept: application/json",
+        "Authorization: Bearer ${BuildConfig.TMDB_API_TOKEN}",
+    )
+    @GET("3/movie/{movie_id}/videos")
+    suspend fun getMovieVideos(
+        @Path("movie_id") movieId: Int,
+        @Query("language") language: String = "en-US",
+    ): VideosDto
+
+    @Headers(
+        "accept: application/json",
+        "Authorization: Bearer ${BuildConfig.TMDB_API_TOKEN}",
+    )
+    @GET("3/tv/{series_id}/videos")
+    suspend fun getSeriesVideos(
+        @Path("series_id") seriesId: Int,
+        @Query("language") language: String = "en-US",
+    ): VideosDto
 
     // Trending
 
