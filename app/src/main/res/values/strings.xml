@@ -25,20 +25,22 @@
     <string name="recommended_tv_shows_movies">Recommended TV Shows &amp; Movies</string>
     <string name="categories">Categories</string>
     <string name="popular_movies">Popular Movies</string>
+    <string name="popular_tv_shows">Popular TV Shows</string>
     <string name="top_rated_tv_shows">Top Rated TV Shows</string>
-    <string name="only_on_netflix">Only on Netflix</string>
-    <string name="today_s_top_picks_for_you">Today\'s Top Picks for You</string>
+    <string name="today_s_top_picks_for_you">Today&apos;s Top Picks for You</string>
+    <string name="home_filter_all">All</string>
+    <string name="home_loading_titles">Loading titles…</string>
+    <string name="home_empty_titles">No titles available right now.</string>
+    <string name="home_load_error">Could not load titles.</string>
+    <string name="retry">Retry</string>
 
     <!-- Labels -->
     <string name="label_home">Home</string>
     <string name="label_games">Games</string>
-    <string name="label_news_and_hot">News &amp; Hot</string>
     <string name="label_my_netflix">My Netflix</string>
 
     <!-- Titles -->
-    <string name="title_news_and_hot_screen">News &amp; Hot</string>
     <string name="title_my_netflix_screen">My Netflix</string>
-    <string name="title_games_screen">Games</string>
 
     <!-- Errors -->
     <string name="error_unexpected">An unexpected error occurred.</string>
