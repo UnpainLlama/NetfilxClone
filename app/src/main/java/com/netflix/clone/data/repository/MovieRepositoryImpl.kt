@@ -51,6 +51,24 @@ class MovieRepositoryImpl(
             },
         ).flow
 
+    override suspend fun getSavedList(): Flow<PagingData<UserListEntity>> =
+        Pager(config = PagingConfig(pageSize = NETWORK_PAGE_SIZE)) {
+            database.userListDao().pagingSource()
+        }.flow
+
+    override suspend fun addToMyList(mediaId: Int, mediaType: String, posterPath: String?) {
+        if (!database.userListDao().contains(mediaId, mediaType)) {
+            database.userListDao().insert(UserListEntity(listId = mediaId, mediaType = mediaType, posterPath = posterPath))
+        }
+    }
+
+    override suspend fun removeFromMyList(mediaId: Int, mediaType: String) {
+        database.userListDao().delete(mediaId, mediaType)
+    }
+
+    override suspend fun isInMyList(mediaId: Int, mediaType: String): Boolean =
+        database.userListDao().contains(mediaId, mediaType)
+
     override suspend fun getNowPlayingMovies(
         language: String,
         page: Int,
