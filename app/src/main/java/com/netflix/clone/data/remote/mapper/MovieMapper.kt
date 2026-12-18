@@ -142,6 +142,7 @@ fun MovieDetails.toMovieDetailsWithRecommendations(lastUpdated: Long): MovieDeta
                 releaseDate = releaseDate,
                 runtime = runtime,
                 title = title,
+                voteAverage = voteAverage,
             ),
         recommendations = recommendations?.map { it.toRecommendationEntity() } ?: emptyList(),
     )

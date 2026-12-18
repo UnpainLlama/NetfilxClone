@@ -2,6 +2,8 @@ package com.netflix.clone.data.local.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.netflix.clone.data.local.dao.MovieDetailsDao
 import com.netflix.clone.data.local.dao.MoviesDao
 import com.netflix.clone.data.local.dao.RemoteKeyDao
@@ -37,9 +39,21 @@ import com.netflix.clone.data.local.entity.trending.TrendingEntity
         SeriesSeasonEntity::class, SeriesSeasonCrossRef::class, SeriesRecommendationEntity::class,
         SeriesRecommendationCrossRef::class,
     ],
-    version = 1,
+    version = 2,
 )
 abstract class NetflixDatabase : RoomDatabase() {
+    companion object {
+        val MIGRATION_1_2 =
+            object : Migration(1, 2) {
+                override fun migrate(database: SupportSQLiteDatabase) {
+                    database.execSQL("ALTER TABLE movie_details ADD COLUMN voteAverage REAL")
+                    database.execSQL("ALTER TABLE series_details ADD COLUMN voteAverage REAL")
+                    database.execSQL("ALTER TABLE series_details ADD COLUMN posterPath TEXT")
+                    database.execSQL("ALTER TABLE series_seasons ADD COLUMN seasonNumber INTEGER")
+                }
+            }
+    }
+
     abstract fun moviesDao(): MoviesDao
 
     abstract fun seriesDao(): SeriesDao

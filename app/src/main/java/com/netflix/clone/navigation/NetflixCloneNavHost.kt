@@ -2,6 +2,9 @@ package com.netflix.clone.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import android.net.Uri
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -24,6 +27,7 @@ fun NetflixCloneNavHost(
     modifier: Modifier = Modifier,
     startDestination: Screen = Screen.Home,
 ) {
+    val context = LocalContext.current
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -54,6 +58,7 @@ fun NetflixCloneNavHost(
                 uiState = viewModel.uiState,
                 onMovieClick = { id -> navController.navigate(Screen.MovieScreen(id)) },
                 onTvClick = { id -> navController.navigate(Screen.TvScreen(id)) },
+                onSearchClick = { navController.navigate(Screen.Search) },
             )
         }
         composable<Screen.MovieScreen>(
@@ -65,6 +70,10 @@ fun NetflixCloneNavHost(
                 uiState = viewModel.uiState,
                 onNavigateUp = { navController.navigateUp() },
                 onToggleMyList = viewModel::toggleMyList,
+                onRetry = viewModel::retry,
+                onTrailerClick = { videoId ->
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=$videoId")))
+                },
             )
         }
         composable<Screen.TvScreen>(
@@ -76,6 +85,13 @@ fun NetflixCloneNavHost(
                 uiState = viewModel.uiState,
                 onNavigateUp = { navController.navigateUp() },
                 onToggleMyList = viewModel::toggleMyList,
+                onRetry = viewModel::retry,
+                onSelectSeason = viewModel::selectSeason,
+                onSelectEpisode = viewModel::selectEpisode,
+                onRetrySeason = { viewModel.uiState.selectedSeasonNumber?.let(viewModel::selectSeason) },
+                onTrailerClick = { videoId ->
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=$videoId")))
+                },
             )
         }
         composable<Screen.Search> {

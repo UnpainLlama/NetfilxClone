@@ -10,6 +10,7 @@ import com.netflix.clone.data.local.entity.series.TopRatedSeriesEntity
 import com.netflix.clone.data.remote.dto.movie.details.MovieDetailsDto
 import com.netflix.clone.data.remote.dto.search.SearchResultDto
 import com.netflix.clone.data.remote.dto.series.details.SeriesDetailsDto
+import com.netflix.clone.data.remote.dto.series.details.SeasonDetailsDto
 import com.netflix.clone.data.remote.dto.trending.TrendingDto
 import kotlinx.coroutines.flow.Flow
 
@@ -79,6 +80,8 @@ interface MovieRepository {
     ): Flow<PagingData<TopRatedSeriesEntity>>
 
     // TV Series
+
+    suspend fun getSeasonDetails(seriesId: Int, seasonNumber: Int, language: String = "en-US"): SeasonDetailsDto
 
     suspend fun getSeriesDetails(
         seriesId: Int,
