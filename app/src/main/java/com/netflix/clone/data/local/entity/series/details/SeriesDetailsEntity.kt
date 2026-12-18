@@ -17,4 +17,5 @@ data class SeriesDetailsEntity(
     val overview: String?,
     val voteAverage: Double? = null,
     val episodeRuntime: Int? = null,
+    val posterPath: String? = null,
 )
