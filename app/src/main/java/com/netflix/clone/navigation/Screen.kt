@@ -8,9 +8,6 @@ sealed class Screen {
     data object Home : Screen()
 
     @Serializable
-    data object NewsAndHot : Screen()
-
-    @Serializable
     data object MyNetflix : Screen()
 
     @Serializable
