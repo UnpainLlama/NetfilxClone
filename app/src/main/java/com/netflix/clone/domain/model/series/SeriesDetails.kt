@@ -12,4 +12,6 @@ data class SeriesDetails(
     val overview: String? = null,
     val recommendations: List<Series>? = null,
     val seasons: List<SeriesSeason>? = null,
+    val voteAverage: Double? = null,
+    val episodeRuntime: Int? = null,
 )
