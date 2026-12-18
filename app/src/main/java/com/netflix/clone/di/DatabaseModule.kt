@@ -26,5 +26,6 @@ private val MIGRATION_1_2 =
             database.execSQL("ALTER TABLE movie_details ADD COLUMN voteAverage REAL")
             database.execSQL("ALTER TABLE series_details ADD COLUMN voteAverage REAL")
             database.execSQL("ALTER TABLE series_details ADD COLUMN episodeRuntime INTEGER")
+            database.execSQL("ALTER TABLE series_details ADD COLUMN posterPath TEXT")
         }
     }
