@@ -10,8 +10,6 @@ import com.netflix.clone.presentation.home.HomeScreen
 import com.netflix.clone.presentation.home.HomeViewModel
 import com.netflix.clone.presentation.movie.MovieScreen
 import com.netflix.clone.presentation.movie.MovieViewModel
-import com.netflix.clone.presentation.news.NewsAndHotScreen
-import com.netflix.clone.presentation.news.NewsAndHotViewModel
 import com.netflix.clone.presentation.profile.MyNetflixScreen
 import com.netflix.clone.presentation.profile.MyNetflixViewModel
 import com.netflix.clone.presentation.search.SearchScreen
@@ -45,10 +43,6 @@ fun NetflixCloneNavHost(
                     navController.navigate(Screen.Search)
                 },
             )
-        }
-        composable<Screen.NewsAndHot> {
-            val viewModel = koinViewModel<NewsAndHotViewModel>()
-            NewsAndHotScreen(uiState = viewModel.uiState)
         }
         composable<Screen.MyNetflix> {
             val viewModel = koinViewModel<MyNetflixViewModel>()
