@@ -57,6 +57,8 @@ interface MovieRepository {
 
     suspend fun searchMulti(query: String, language: String = "en-US"): List<SearchResultDto>
 
+    suspend fun getTrailerKey(mediaId: Int, mediaType: String): String?
+
     // Trending
 
     suspend fun getTrending(
