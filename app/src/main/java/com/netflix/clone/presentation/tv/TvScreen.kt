@@ -134,7 +134,7 @@ private fun TvContent(
         ) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
-                    .data(details.seasons.orEmpty().firstOrNull { it.seasonNumber == uiState.selectedSeasonNumber }?.posterPath?.let { "${Constants.TMDB_POSTER_PREFIX}$it" }
+                    .data(details.posterPath?.let { "${Constants.TMDB_POSTER_PREFIX}$it" }
                         ?: details.backdropPath?.let { "${Constants.TMDB_POSTER_PREFIX}$it" })
                     .crossfade(true).build(),
                 contentDescription = "${details.name} poster",
