@@ -12,4 +12,5 @@ data class MovieDetails(
     val releaseDate: String? = null,
     val runtime: Int? = null,
     val title: String? = null,
+    val voteAverage: Double? = null,
 )
