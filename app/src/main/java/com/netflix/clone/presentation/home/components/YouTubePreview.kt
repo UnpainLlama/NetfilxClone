@@ -2,6 +2,8 @@ package com.netflix.clone.presentation.home.components
 
 import android.annotation.SuppressLint
 import android.graphics.Color as AndroidColor
+import android.os.Handler
+import android.os.Looper
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -145,7 +147,7 @@ private class PreviewBridge(
 ) {
     @JavascriptInterface
     fun onUnavailable() {
-        onUnavailable.invoke()
+        Handler(Looper.getMainLooper()).post(onUnavailable)
     }
 }
 
@@ -164,6 +166,10 @@ private fun playerHtml(videoId: String): String =
         <script>
           var previewPlayer = null;
           var previewMuted = true;
+          var previewReady = false;
+          setTimeout(function() {
+            if (!previewReady && window.PreviewBridge) window.PreviewBridge.onUnavailable();
+          }, 12000);
           window.setPreviewMuted = function(muted) {
             previewMuted = muted;
             if (!previewPlayer) return;
@@ -185,6 +191,7 @@ private fun playerHtml(videoId: String): String =
               },
               events: {
                 onReady: function(event) {
+                  previewReady = true;
                   if (previewMuted) event.target.mute();
                   event.target.playVideo();
                 },
