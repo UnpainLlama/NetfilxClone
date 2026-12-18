@@ -370,6 +370,7 @@ private fun PopularMovies(
                         MovieListItem(
                             onClick = { item.id?.let(onItemClick) },
                             posterPath = item.posterPath,
+                            contentDescription = item.title,
                             modifier = Modifier.width(100.dp),
                         )
                     }
@@ -402,6 +403,7 @@ private fun TopRatedSeries(
                         MovieListItem(
                             onClick = { item.id?.let(onItemClick) },
                             posterPath = item.posterPath,
+                            contentDescription = item.name,
                             modifier = Modifier.width(100.dp),
                         )
                     }
@@ -434,6 +436,7 @@ private fun PopularSeries(
                         MovieListItem(
                             onClick = { item.id?.let(onItemClick) },
                             posterPath = item.posterPath,
+                            contentDescription = item.name,
                             modifier = Modifier.width(160.dp),
                             ratio = 9f / 16f,
                         )
@@ -477,6 +480,7 @@ private fun Trending(
                             MovieListItem(
                                 onClick = { onItemClick(result) },
                                 posterPath = result.posterPath,
+                                contentDescription = result.title ?: result.name,
                                 modifier = Modifier.width(100.dp),
                             )
                         }
