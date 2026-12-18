@@ -383,6 +383,39 @@ private fun HomeScreenContent(
     }
 }
 
+
+@Composable
+private fun HomePoster(
+    mediaId: Int?,
+    mediaType: String,
+    posterPath: String?,
+    contentDescription: String?,
+    modifier: Modifier,
+    uiState: HomeUiState,
+    activePreview: PreviewCandidate?,
+    autoplayPreviewsEnabled: Boolean,
+    onPreviewCandidateChange: (PreviewCandidate, Boolean) -> Unit,
+    onClick: () -> Unit,
+    ratio: Float = 2f / 3f,
+) {
+    val candidate = mediaId?.let { PreviewCandidate("$mediaType:$it", it, mediaType) }
+    MovieListItem(
+        onClick = onClick,
+        posterPath = posterPath,
+        contentDescription = contentDescription,
+        modifier = modifier,
+        previewKey = candidate?.key,
+        previewVideoId = candidate?.let { uiState.trailerKeys[it.key] },
+        previewActive = candidate?.key == activePreview?.key,
+        autoplayPreviewsEnabled = autoplayPreviewsEnabled,
+        onPreviewActiveChange =
+            candidate?.let { target ->
+                { isActive -> onPreviewCandidateChange(target, isActive) }
+            },
+        ratio = ratio,
+    )
+}
+
 @Composable
 private fun PagingFeedback(
     loadState: LoadState,
@@ -423,6 +456,10 @@ private fun PagingFeedback(
 private fun PopularMovies(
     items: LazyPagingItems<Movie>,
     onItemClick: (id: Int) -> Unit,
+    activePreview: PreviewCandidate?,
+    uiState: HomeUiState,
+    autoplayPreviewsEnabled: Boolean,
+    onPreviewCandidateChange: (PreviewCandidate, Boolean) -> Unit,
 ) {
     PagingFeedback(items.loadState.refresh, items.itemCount, items::retry)
     if (items.itemCount > 0) {
@@ -439,11 +476,17 @@ private fun PopularMovies(
                     contentType = items.itemContentType(),
                 ) { index ->
                     items[index]?.let { item ->
-                        MovieListItem(
-                            onClick = { item.id?.let(onItemClick) },
+                        HomePoster(
+                            mediaId = item.id,
+                            mediaType = "movie",
                             posterPath = item.posterPath,
                             contentDescription = item.title,
                             modifier = Modifier.width(100.dp),
+                            uiState = uiState,
+                            activePreview = activePreview,
+                            autoplayPreviewsEnabled = autoplayPreviewsEnabled,
+                            onPreviewCandidateChange = onPreviewCandidateChange,
+                            onClick = { item.id?.let(onItemClick) },
                         )
                     }
                 }
@@ -456,6 +499,10 @@ private fun PopularMovies(
 private fun TopRatedSeries(
     items: LazyPagingItems<Series>,
     onItemClick: (id: Int) -> Unit,
+    activePreview: PreviewCandidate?,
+    uiState: HomeUiState,
+    autoplayPreviewsEnabled: Boolean,
+    onPreviewCandidateChange: (PreviewCandidate, Boolean) -> Unit,
 ) {
     PagingFeedback(items.loadState.refresh, items.itemCount, items::retry)
     if (items.itemCount > 0) {
@@ -472,11 +519,17 @@ private fun TopRatedSeries(
                     contentType = items.itemContentType(),
                 ) { index ->
                     items[index]?.let { item ->
-                        MovieListItem(
-                            onClick = { item.id?.let(onItemClick) },
+                        HomePoster(
+                            mediaId = item.id,
+                            mediaType = "tv",
                             posterPath = item.posterPath,
                             contentDescription = item.name,
                             modifier = Modifier.width(100.dp),
+                            uiState = uiState,
+                            activePreview = activePreview,
+                            autoplayPreviewsEnabled = autoplayPreviewsEnabled,
+                            onPreviewCandidateChange = onPreviewCandidateChange,
+                            onClick = { item.id?.let(onItemClick) },
                         )
                     }
                 }
@@ -489,6 +542,10 @@ private fun TopRatedSeries(
 private fun PopularSeries(
     items: LazyPagingItems<Series>,
     onItemClick: (id: Int) -> Unit,
+    activePreview: PreviewCandidate?,
+    uiState: HomeUiState,
+    autoplayPreviewsEnabled: Boolean,
+    onPreviewCandidateChange: (PreviewCandidate, Boolean) -> Unit,
 ) {
     PagingFeedback(items.loadState.refresh, items.itemCount, items::retry)
     if (items.itemCount > 0) {
@@ -505,11 +562,17 @@ private fun PopularSeries(
                     contentType = items.itemContentType(),
                 ) { index ->
                     items[index]?.let { item ->
-                        MovieListItem(
-                            onClick = { item.id?.let(onItemClick) },
+                        HomePoster(
+                            mediaId = item.id,
+                            mediaType = "tv",
                             posterPath = item.posterPath,
                             contentDescription = item.name,
                             modifier = Modifier.width(160.dp),
+                            uiState = uiState,
+                            activePreview = activePreview,
+                            autoplayPreviewsEnabled = autoplayPreviewsEnabled,
+                            onPreviewCandidateChange = onPreviewCandidateChange,
+                            onClick = { item.id?.let(onItemClick) },
                             ratio = 9f / 16f,
                         )
                     }
@@ -525,6 +588,9 @@ private fun Trending(
     selectedFilter: HomeMediaFilter,
     onItemClick: (Trending) -> Unit,
     onRetry: () -> Unit,
+    activePreview: PreviewCandidate?,
+    autoplayPreviewsEnabled: Boolean,
+    onPreviewCandidateChange: (PreviewCandidate, Boolean) -> Unit,
 ) {
     when (val resource = uiState.trendingResource) {
         is Resource.Success -> {
@@ -549,11 +615,17 @@ private fun Trending(
                             items = popularList,
                             key = { "${it.mediaType}:${it.id}" },
                         ) { result ->
-                            MovieListItem(
-                                onClick = { onItemClick(result) },
+                            HomePoster(
+                                mediaId = result.id,
+                                mediaType = result.mediaType,
                                 posterPath = result.posterPath,
                                 contentDescription = result.title ?: result.name,
                                 modifier = Modifier.width(100.dp),
+                                uiState = uiState,
+                                activePreview = activePreview,
+                                autoplayPreviewsEnabled = autoplayPreviewsEnabled,
+                                onPreviewCandidateChange = onPreviewCandidateChange,
+                                onClick = { onItemClick(result) },
                             )
                         }
                     }
