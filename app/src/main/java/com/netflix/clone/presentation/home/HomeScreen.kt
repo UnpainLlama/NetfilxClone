@@ -620,7 +620,7 @@ private fun Trending(
                         ) { result ->
                             HomePoster(
                                 mediaId = result.id,
-                                mediaType = result.mediaType,
+                                mediaType = result.mediaType.orEmpty(),
                                 posterPath = result.posterPath,
                                 contentDescription = result.title ?: result.name,
                                 modifier = Modifier.width(100.dp),
