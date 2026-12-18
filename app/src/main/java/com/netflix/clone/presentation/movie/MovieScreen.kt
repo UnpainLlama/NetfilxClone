@@ -92,20 +92,6 @@ fun MovieScreen(
                         )
                     }
                 },
-                actions = {
-                    IconButton(onClick = { /*TODO*/ }) {
-                        Icon(
-                            imageVector = Icons.Default.Download,
-                            contentDescription = null,
-                        )
-                    }
-                    IconButton(onClick = { /*TODO*/ }) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = null,
-                        )
-                    }
-                },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
                         containerColor = ExtendedTheme.colors.neutralBlack,
@@ -184,20 +170,20 @@ private fun MovieContent(
                         .aspectRatio(16f / 9f),
                 contentScale = ContentScale.FillBounds,
             )
-            Image(
-                painter = painterResource(R.drawable.baseline_play_circle_24),
-                contentDescription = null,
-                modifier =
-                    Modifier
-                        .size(48.dp)
-                        .align(Alignment.Center),
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(movieDetails.posterPath?.let { "${Constants.TMDB_POSTER_PREFIX}$it" })
+                    .crossfade(true).build(),
+                contentDescription = "${movieDetails.title} poster",
+                modifier = Modifier.width(96.dp).aspectRatio(2f / 3f).align(Alignment.BottomStart).padding(start = 16.dp).clip(MaterialTheme.shapes.small),
+                contentScale = ContentScale.Crop,
             )
         }
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(vertical = 16.dp),
+                    .padding(top = 52.dp, bottom = 16.dp),
         ) {
             TitleAndButtons(
                 title = movieDetails.title.orEmpty(),
@@ -280,13 +266,6 @@ private fun TitleAndButtons(
         Button(onClick = onWatchTrailer, enabled = trailerKey != null, modifier = Modifier.height(40.dp)) {
             Text(when { trailerKey != null -> "Watch trailer on YouTube"; isLoadingTrailer -> "Finding trailer…"; else -> "Trailer unavailable" })
         }
-        PrimaryButtonLarge(
-            text = stringResource(R.string.download),
-            imageVector = Icons.Default.Download,
-            modifier = Modifier.height(40.dp),
-            containerColor = ExtendedTheme.colors.neutralGrayDark1,
-            contentColor = ExtendedTheme.colors.neutralWhite,
-        )
         Text(
             text = overview,
             color = ExtendedTheme.colors.neutralGrayLight3,
