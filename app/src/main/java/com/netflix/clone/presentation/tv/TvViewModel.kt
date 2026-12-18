@@ -43,7 +43,7 @@ class TvViewModel(
                 movieRepository.removeFromMyList(id, "tv")
                 uiState = uiState.copy(isInMyList = false)
             } else {
-                movieRepository.addToMyList(id, "tv", details.posterPath)
+                movieRepository.addToMyList(id, "tv", null)
                 uiState = uiState.copy(isInMyList = true)
             }
         }
