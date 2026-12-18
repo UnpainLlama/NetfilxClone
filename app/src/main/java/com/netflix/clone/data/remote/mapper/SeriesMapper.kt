@@ -18,6 +18,7 @@ import com.netflix.clone.domain.model.series.SeriesSeason
 fun SeriesDetailsDto.toSeriesDetails(): SeriesDetails =
     SeriesDetails(
         backdropPath = backdropPath,
+        posterPath = posterPath,
         casts = credits?.cast?.joinToString(", ") { it.name.orEmpty() },
         createdBy = createdBy?.joinToString(", ") { it.name.orEmpty() },
         firstAirDate = firstAirDate,
@@ -109,6 +110,7 @@ fun TopRatedSeriesEntity.toSeries(): Series =
 fun SeriesDetailsWithSeasons.toSeriesDetails(): SeriesDetails =
     SeriesDetails(
         backdropPath = seriesDetails.backdropPath,
+        posterPath = seriesDetails.posterPath,
         casts = seriesDetails.casts,
         createdBy = seriesDetails.createdBy,
         firstAirDate = seriesDetails.firstAirDate,
@@ -140,6 +142,7 @@ fun SeriesDetails.toSeriesDetailsWithSeasons(lastUpdated: Long): SeriesDetailsWi
             SeriesDetailsEntity(
                 seriesId = id!!,
                 backdropPath = backdropPath,
+                posterPath = posterPath,
                 casts = casts,
                 createdBy = createdBy,
                 firstAirDate = firstAirDate,
