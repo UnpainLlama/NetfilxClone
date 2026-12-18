@@ -37,7 +37,7 @@ import com.netflix.clone.data.local.entity.trending.TrendingEntity
         SeriesSeasonEntity::class, SeriesSeasonCrossRef::class, SeriesRecommendationEntity::class,
         SeriesRecommendationCrossRef::class,
     ],
-    version = 1,
+    version = 2,
 )
 abstract class NetflixDatabase : RoomDatabase() {
     abstract fun moviesDao(): MoviesDao
