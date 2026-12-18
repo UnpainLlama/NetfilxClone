@@ -144,6 +144,7 @@ fun HomeScreen(
                 uiState = uiState,
                 featuredTitle = featuredTitle,
                 selectedFilter = selectedFilter,
+                onRetryTrending = onRetryTrending,
                 onFeaturedClick = {
                     when (featuredTitle?.mediaType) {
                         "movie" -> featuredTitle.id?.let(navigateToMovieScreen)
@@ -203,9 +204,6 @@ fun HomeScreen(
                                 shape = MaterialTheme.shapes.large,
                             )
                         }
-                            },
-                            shape = MaterialTheme.shapes.large,
-                        )
                     }
                 }
             }
