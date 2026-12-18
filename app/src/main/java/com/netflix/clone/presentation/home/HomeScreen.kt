@@ -7,7 +7,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Alignment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -74,8 +74,6 @@ import com.netflix.clone.presentation.theme.NetflixCloneTheme
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
-    featuredTitle: Trending?,
-    onFeaturedClick: () -> Unit,
     modifier: Modifier = Modifier,
     navigateToMovieScreen: (id: Int) -> Unit,
     navigateToTvScreen: (id: Int) -> Unit,
@@ -115,7 +113,7 @@ fun HomeScreen(
     val featuredImageUrl = featuredTitle?.backdropPath?.let { "https://image.tmdb.org/t/p/w780$it" }
 
     NetflixCloneDynamicTheme(
-        featuredImageUrl ?: "$fallback",
+        featuredImageUrl ?: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjZ8ohCXR_9pNW208fEDguPU1-K3Uc5fAliCB_cX3CTo9CfYBhu2uCPQ1pTTQQpEYfrlYoGoj15j3LIhblnKhta4huY3QcDmZad4E3q-51rCjRTUNbpO_4WiVBilN97cnLSFQA7KZCzjtLJ3l6-XCfmPd5rKg_GnOGSGeAu6h7tb6v91QANtnijmbuQnCX3/s4096/MV5BMjEzN2ZjYjUtZTI3NC00MzMyLWJiNDAtMDBiZGEzNTBiY2RkXkEyXkFqcGc@._V1_.jpg",
     ) {
         val colorStops =
             arrayOf(
@@ -229,7 +227,7 @@ private fun FeaturedHero(
 ) {
     Box(modifier = Modifier.fillMaxWidth().height(430.dp)) {
         AsyncImage(
-            model = featuredTitle?.backdropPath?.let { "https://image.tmdb.org/t/p/w780$it" },
+            model = featuredTitle?.backdropPath?.let { "https://image.tmdb.org/t/p/w780$it" } ?: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjZ8ohCXR_9pNW208fEDguPU1-K3Uc5fAliCB_cX3CTo9CfYBhu2uCPQ1pTTQQpEYfrlYoGoj15j3LIhblnKhta4huY3QcDmZad4E3q-51rCjRTUNbpO_4WiVBilN97cnLSFQA7KZCzjtLJ3l6-XCfmPd5rKg_GnOGSGeAu6h7tb6v91QANtnijmbuQnCX3/s4096/MV5BMjEzN2ZjYjUtZTI3NC00MzMyLWJiNDAtMDBiZGEzNTBiY2RkXkEyXkFqcGc@._V1_.jpg",
             contentDescription = featuredTitle?.title ?: featuredTitle?.name,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
@@ -268,6 +266,8 @@ private fun FeaturedHero(
 @Composable
 fun HomeScreenContent(
     uiState: HomeUiState,
+    featuredTitle: Trending?,
+    onFeaturedClick: () -> Unit,
     modifier: Modifier = Modifier,
     navigateToMovieScreen: (id: Int) -> Unit,
     navigateToTvScreen: (id: Int) -> Unit,
