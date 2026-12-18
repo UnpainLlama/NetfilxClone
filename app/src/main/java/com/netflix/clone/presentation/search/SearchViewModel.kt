@@ -29,7 +29,7 @@ class SearchViewModel(
             delay(350)
             uiState = uiState.copy(isLoading = true, hasSearched = true)
             try {
-                val results = movieRepository.searchMulti(query.trim())
+                val results = movieRepository.searchMulti(query.trim()).filter { it.id != null && (it.mediaType == "movie" || it.mediaType == "tv") }
                 uiState = uiState.copy(results = results, isLoading = false, hasSearched = true)
             } catch (cancellation: CancellationException) {
                 throw cancellation
